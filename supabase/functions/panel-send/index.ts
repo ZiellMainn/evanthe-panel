@@ -590,6 +590,32 @@ async function listMembers(gid: string) {
   return members;
 }
 
+// Forum (bug/suggestion): post baru otomatis nge-tag staff sekali per thread.
+async function forumTick() {
+  const cfg = await settings(["forum_ping_channels", "forum_ping_roles"]);
+  const chans = (cfg.forum_ping_channels ?? "").split(",").filter(isId);
+  const roles = (cfg.forum_ping_roles ?? "").split(",").filter(isId);
+  if (!chans.length || !roles.length) return { forum: 0 };
+  const gid = await guildId();
+  const act: any = await dc("GET", `/guilds/${gid}/threads/active`);
+  const threads = (act.threads ?? []).filter((t: any) => chans.includes(t.parent_id) && Date.now() - Number((BigInt(t.id) >> 22n) + 1420070400000n) < 864e5);
+  if (!threads.length) return { forum: 0 };
+  const { data: done } = await sb.from("discord_forum_pinged").select("thread_id").in("thread_id", threads.map((t: any) => t.id));
+  const doneSet = new Set((done ?? []).map((d: any) => d.thread_id));
+  let n = 0;
+  for (const t of threads) {
+    if (doneSet.has(t.id)) continue;
+    const { error } = await sb.from("discord_forum_pinged").insert({ thread_id: t.id });
+    if (error) continue;
+    await dc("POST", `/channels/${t.id}/messages`, {
+      content: `${roles.map((r) => `<@&${r}>`).join(" ")} ✿ new post from <@${t.owner_id}>! A staff member will reply here soon.`,
+      allowed_mentions: { roles, users: [] },
+    }).catch((e) => console.error("forum", friendly(e)));
+    n++;
+  }
+  return { forum: n };
+}
+
 async function welcomeTick() {
   const cfg = await welcomeConfig();
   const gid = await guildId();
@@ -1064,8 +1090,11 @@ async function handleJson(req: Request, j: any, admin: string) {
       await postWelcome(cfg, { user: me, nick: null }, target, g.approximate_member_count ?? 1, g.name, true);
       return reply(req, { ok: true });
     }
-    case "welcome_tick":
-      return reply(req, { ok: true, ...(await welcomeTick()) });
+    case "welcome_tick": {
+      const w = await welcomeTick();
+      const f = await forumTick().catch((e) => ({ forum_error: friendly(e) }));
+      return reply(req, { ok: true, ...w, ...f });
+    }
 
     // ----- Profil server & bot -----
     case "guild_profile": {
@@ -1101,12 +1130,58 @@ async function handleJson(req: Request, j: any, admin: string) {
     case "channel_create": {
       const name = str(j.name, 100).trim();
       if (!name) return reply(req, { ok: false, error: "Nama channel kosong" }, 400);
-      const body: any = { name, type: 0 };
+      const body: any = { name, type: [0, 5, 15].includes(j.type) ? j.type : 0 };
       if (isId(j.parent_id)) body.parent_id = j.parent_id;
+      if (Array.isArray(j.permission_overwrites)) body.permission_overwrites = j.permission_overwrites;
+      if (Array.isArray(j.available_tags)) body.available_tags = j.available_tags;
+      if (j.default_reaction_emoji) body.default_reaction_emoji = j.default_reaction_emoji;
+      if (Number.isInteger(j.default_sort_order)) body.default_sort_order = j.default_sort_order;
       if (str(j.topic, 1024)) body.topic = str(j.topic, 1024);
       if (Number.isInteger(j.position)) body.position = j.position;
       const ch = await dc("POST", `/guilds/${gid}/channels`, body, `Panel: ${admin}`);
       return reply(req, { ok: true, id: ch.id });
+    }
+    case "ch_perm": {
+      // Atur izin channel/kategori untuk satu role/member: allow & deny berupa string bitfield
+      if (!isId(j.channel_id) || !isId(j.target_id)) return reply(req, { ok: false, error: "Channel/target tidak valid" }, 400);
+      if (j.remove) {
+        await dc("DELETE", `/channels/${j.channel_id}/permissions/${j.target_id}`, undefined, `Panel: ${admin}`);
+        return reply(req, { ok: true });
+      }
+      await dc("PUT", `/channels/${j.channel_id}/permissions/${j.target_id}`, {
+        type: j.member ? 1 : 0, allow: String(j.allow ?? "0"), deny: String(j.deny ?? "0"),
+      }, `Panel: ${admin}`);
+      return reply(req, { ok: true });
+    }
+    case "ch_edit": {
+      if (!isId(j.channel_id)) return reply(req, { ok: false, error: "Channel tidak valid" }, 400);
+      const body: any = {};
+      for (const k of ["name", "topic", "parent_id", "position", "nsfw", "rate_limit_per_user", "permission_overwrites", "available_tags", "default_reaction_emoji", "lock_permissions"]) if (k in j) body[k] = j[k];
+      const ch = await dc("PATCH", `/channels/${j.channel_id}`, body, `Panel: ${admin}`);
+      return reply(req, { ok: true, id: ch.id });
+    }
+    case "ch_delete": {
+      if (!isId(j.channel_id)) return reply(req, { ok: false, error: "Channel tidak valid" }, 400);
+      await dc("DELETE", `/channels/${j.channel_id}`, undefined, `Panel: ${admin}`);
+      await sb.from("discord_channels").delete().eq("channel_id", j.channel_id);
+      return reply(req, { ok: true });
+    }
+    case "ch_info": {
+      if (!isId(j.channel_id)) return reply(req, { ok: false, error: "Channel tidak valid" }, 400);
+      return reply(req, { ok: true, channel: await dc("GET", `/channels/${j.channel_id}`) });
+    }
+    case "onboarding_get":
+      return reply(req, { ok: true, onboarding: await dc("GET", `/guilds/${gid}/onboarding`) });
+    case "onboarding_set": {
+      const cur: any = await dc("GET", `/guilds/${gid}/onboarding`);
+      const body: any = { prompts: cur.prompts, default_channel_ids: cur.default_channel_ids, enabled: cur.enabled, mode: cur.mode };
+      if (Array.isArray(j.default_channel_ids)) body.default_channel_ids = j.default_channel_ids.filter(isId);
+      const res = await dc("PUT", `/guilds/${gid}/onboarding`, body, `Panel: ${admin}`);
+      return reply(req, { ok: true, default_channel_ids: res.default_channel_ids });
+    }
+    case "guild_info": {
+      const g: any = await dc("GET", `/guilds/${gid}`);
+      return reply(req, { ok: true, system_channel_id: g.system_channel_id, system_channel_flags: g.system_channel_flags, rules_channel_id: g.rules_channel_id, features: g.features, premium_tier: g.premium_tier, roles: g.roles.map((r: any) => ({ id: r.id, name: r.name, position: r.position, permissions: r.permissions, tags: r.tags })) });
     }
     case "channel_position": {
       if (!Array.isArray(j.items)) return reply(req, { ok: false, error: "items kosong" }, 400);
