@@ -1,0 +1,594 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Evanthe Panel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#14161c; --panel:#1c1f27; --panel2:#242835; --line:#2f3443;
+  --text:#e9ebf2; --mute:#99a1b5; --accent:#e8873a; --accent2:#c4452d;
+  --ok:#3ba55d; --err:#ed4245;
+  font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;background:var(--bg);color:var(--text);font-size:15px;line-height:1.5}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:9px 11px;width:100%}
+textarea{resize:vertical;min-height:90px}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+button{cursor:pointer;border:1px solid var(--line);background:var(--panel2);border-radius:8px;padding:8px 13px}
+button:hover{border-color:var(--accent)}
+button.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));border:0;font-weight:700;color:#fff;padding:11px 20px}
+button.primary:disabled{opacity:.5;cursor:wait}
+button.danger{border-color:#5a2b30;color:#ff9aa0}
+label{display:block;font-weight:600;margin:0 0 5px}
+.hint{color:var(--mute);font-size:13px;margin:5px 0 0}
+
+/* login */
+#login{min-height:100vh;display:grid;place-items:center;padding:20px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:26px;width:100%;max-width:380px}
+.brand{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.logo{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#f0a04b,#c4452d);display:grid;place-items:center;font-weight:800;font-size:22px;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.25)}
+.brand h1{font-size:20px;margin:0}
+.field{margin-bottom:14px}
+.err{color:var(--err);min-height:20px;margin:8px 0 0;font-size:14px}
+
+/* app */
+header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 22px;border-bottom:1px solid var(--line);background:var(--panel)}
+header.top .brand{margin:0}
+header.top small{color:var(--mute)}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:22px;padding:22px;max-width:1280px;margin:0 auto}
+@media(max-width:960px){.wrap{grid-template-columns:1fr;padding:14px}}
+.col{display:flex;flex-direction:column;gap:16px;min-width:0}
+.sec{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+.sec h2{font-size:16px;margin:0 0 12px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row>*{flex:1 1 auto}
+.row>.fit{flex:0 0 auto;width:auto}
+.banner{background:#3a2b17;border:1px solid #6b4a1d;border-radius:10px;padding:10px 13px;font-size:14px}
+
+/* toolbar */
+.tb{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px}
+.tb button{padding:5px 9px;min-width:34px;font-size:13px}
+.tb .sep{width:1px;background:var(--line);margin:0 3px}
+
+/* colors */
+.swatches{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}
+.sw{width:26px;height:26px;border-radius:50%;padding:0;border:2px solid transparent}
+.sw:hover,.sw.on{border-color:#fff}
+input[type=color]{padding:2px;height:40px;width:52px;flex:0 0 52px}
+
+/* buttons builder */
+.bcard{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:10px;display:flex;flex-direction:column;gap:8px}
+.bcard select{flex:0 0 140px;width:140px}
+.x{flex:0 0 auto;width:36px;padding:7px 0}
+.dots{display:flex;gap:8px;align-items:center}
+.dot{width:26px;height:26px;border-radius:50%;padding:0;border:2px solid transparent}
+.dot.on{border-color:#fff}
+.s1{background:#5865f2}.s2{background:#4e5058}.s3{background:#248046}.s4{background:#da373c}
+
+/* files */
+.chips{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.chip{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:13px}
+.chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+#status{margin-top:12px;font-size:14px;min-height:20px}
+#status.ok{color:#7ee09b}#status.bad{color:#ff9aa0}
+.warn{color:#f3c569;margin-top:4px}
+
+/* preview (gaya Discord) */
+.preview{position:sticky;top:16px;background:#313338;border-radius:12px;padding:16px;color:#dbdee1;font-family:"gg sans","Noto Sans","Plus Jakarta Sans",system-ui,sans-serif;font-size:15px;max-height:calc(100vh - 32px);overflow:auto}
+@media(max-width:960px){.preview{position:static;max-height:none}}
+.pv-head{display:flex;gap:12px}
+.pv-av{width:40px;height:40px;border-radius:50%;flex:0 0 40px;background:linear-gradient(135deg,#f0a04b,#c4452d);display:grid;place-items:center;font-weight:800;color:#fff}
+.pv-name{font-weight:600;color:#fff}
+.pv-tag{background:#5865f2;color:#fff;font-size:11px;border-radius:4px;padding:0 5px;margin-left:6px;vertical-align:1px}
+.pv-body{min-width:0;flex:1}
+.pv-body .h1{font-size:1.5em;font-weight:700;margin:.3em 0}
+.pv-body .h2{font-size:1.25em;font-weight:700;margin:.3em 0}
+.pv-body .h3{font-size:1.05em;font-weight:700;margin:.2em 0}
+.pv-body .sm{font-size:.8em;color:#949ba4}
+.pv-body .q{border-left:4px solid #4e5058;padding-left:10px;margin:2px 0}
+.pv-body code{background:#1e1f22;border-radius:4px;padding:1px 5px;font-size:.9em}
+.pv-body a{color:#00a8fc;text-decoration:none}
+.pv-body .spoiler{background:#1e1f22;color:transparent;border-radius:4px;cursor:pointer}
+.pv-body .spoiler:hover{color:inherit;background:#3b3d45}
+.pv-body .mention{background:rgba(88,101,242,.3);color:#c9cdfb;border-radius:4px;padding:0 3px}
+.pv-body .ph{color:#6d717a}
+.pv-embed{display:flex;margin-top:6px;max-width:100%}
+.pv-bar{width:4px;border-radius:4px 0 0 4px;flex:0 0 4px}
+.pv-ebody{background:#2b2d31;border-radius:0 4px 4px 0;padding:10px 14px;min-width:0;border:1px solid #232428;border-left:0}
+.pv-etitle{font-weight:700;color:#fff;margin-bottom:4px}
+.pv-ebody img,.pv-att img{max-width:100%;border-radius:6px;margin-top:8px;display:block}
+.pv-foot{font-size:12px;color:#949ba4;margin-top:8px}
+.pv-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.pv-btn{border-radius:4px;padding:7px 14px;font-size:14px;font-weight:500;color:#fff;border:0}
+.pv-att{margin-top:8px}
+.pv-file{background:#2b2d31;border:1px solid #232428;border-radius:6px;padding:8px 12px;margin-top:6px;color:#00a8fc;font-size:14px}
+</style>
+</head>
+<body>
+
+<section id="login">
+  <form class="card" id="loginForm">
+    <div class="brand"><div class="logo">E</div><h1>Evanthe Panel</h1></div>
+    <div class="field"><label for="email">Email</label><input id="email" type="email" autocomplete="username" required></div>
+    <div class="field"><label for="pass">Password</label><input id="pass" type="password" autocomplete="current-password" required></div>
+    <button class="primary" style="width:100%" id="loginBtn">Masuk</button>
+    <p class="err" id="loginErr" role="alert"></p>
+  </form>
+</section>
+
+<main id="app" hidden>
+  <header class="top">
+    <div class="brand"><div class="logo">E</div><div><strong>Evanthe Panel</strong><br><small id="who"></small></div></div>
+    <button type="button" id="logout">Keluar</button>
+  </header>
+
+  <div class="wrap">
+    <div class="col">
+      <div class="banner" id="botBanner" hidden>Bot belum tersambung. Pesan biasa tetap bisa dikirim, tapi tombol Role, tombol Tiket, dan Pin baru jalan setelah token bot dipasang di Supabase.</div>
+
+      <section class="sec">
+        <h2>Tujuan</h2>
+        <label for="channel">Channel</label>
+        <select id="channel"></select>
+      </section>
+
+      <section class="sec">
+        <h2>Pesan</h2>
+        <div class="tb" data-for="content"></div>
+        <textarea id="content" placeholder="Tulis pesan biasa di sini (opsional jika pakai embed)" maxlength="2000"></textarea>
+        <p class="hint">Format memakai Markdown Discord: judul besar, tebal, miring, dan seterusnya. Gunakan tombol di atas.</p>
+      </section>
+
+      <section class="sec">
+        <div class="row" style="justify-content:space-between">
+          <h2 style="margin:0">Embed</h2>
+          <label class="fit" style="margin:0;font-weight:500"><input id="embedOn" type="checkbox" style="width:auto"> Pakai embed</label>
+        </div>
+        <div id="embedBox" hidden style="margin-top:12px">
+          <div class="field"><label for="etitle">Judul</label><input id="etitle" maxlength="256"></div>
+          <div class="field">
+            <label for="edesc">Isi</label>
+            <div class="tb" data-for="edesc"></div>
+            <textarea id="edesc" maxlength="4096"></textarea>
+          </div>
+          <div class="field">
+            <label for="colorHex">Warna garis kiri</label>
+            <div class="row">
+              <input type="color" id="colorPick" value="#e8873a" class="fit" aria-label="Pilih warna">
+              <input id="colorHex" value="#e8873a" maxlength="7" style="max-width:120px" aria-label="Kode warna hex">
+            </div>
+            <div class="swatches" id="swatches"></div>
+          </div>
+          <div class="field">
+            <label for="eimgUrl">Gambar atau GIF besar</label>
+            <input id="eimgUrl" placeholder="Tempel link gambar/GIF (https://...)">
+            <select id="eimgFile" style="margin-top:8px"><option value="">Atau pilih dari lampiran</option></select>
+          </div>
+          <div class="field"><label for="ethumb">Gambar kecil di kanan (link)</label><input id="ethumb" placeholder="https://..."></div>
+          <div class="field" style="margin:0"><label for="efoot">Teks kaki</label><input id="efoot" maxlength="2048"></div>
+        </div>
+      </section>
+
+      <section class="sec">
+        <h2>Lampiran</h2>
+        <input id="fileIn" type="file" multiple>
+        <p class="hint">Foto, GIF, atau file lain. Maksimal 6 file, total 10 MB.</p>
+        <div class="chips" id="fileList"></div>
+      </section>
+
+      <section class="sec">
+        <div class="row" style="justify-content:space-between">
+          <h2 style="margin:0">Tombol</h2>
+          <button type="button" class="fit" id="btnAdd">Tambah tombol</button>
+        </div>
+        <div id="btnList" style="margin-top:12px"></div>
+        <p class="hint">Tombol link bisa dikirim lewat webhook. Tombol Role dan Tiket lewat bot. Discord hanya menyediakan 4 warna tombol: biru, abu-abu, hijau, merah. Tombol link selalu abu-abu.</p>
+      </section>
+
+      <section class="sec">
+        <h2>Kirim</h2>
+        <label style="font-weight:500"><input id="pin" type="checkbox" style="width:auto"> Sematkan (pin) pesan ini</label>
+        <p class="hint">Pesan masuk ke daftar pin channel (ikon pin di kanan atas). Butuh bot dengan izin Pin Messages.</p>
+        <label style="font-weight:500;margin-top:10px"><input id="mentions" type="checkbox" style="width:auto"> Izinkan ping @everyone, @here, dan role</label>
+        <div class="row" style="margin-top:14px">
+          <button type="button" class="primary fit" id="sendBtn">Kirim ke channel</button>
+          <button type="button" class="fit" id="resetBtn">Kosongkan</button>
+        </div>
+        <div id="status" role="status"></div>
+      </section>
+
+      <section class="sec">
+        <h2>Foto sticky di paling bawah</h2>
+        <p class="hint" style="margin:0 0 10px">Foto ini dihapus lalu dikirim ulang ke paling bawah setiap kali panel mengirim pesan ke channel ini. Berlaku per channel. Member yang mengobrol tidak memicunya.</p>
+        <p id="stickyInfo" class="hint" style="color:var(--text)"></p>
+        <div class="field"><input id="stickyFile" type="file" accept="image/png,image/jpeg,image/gif,image/webp"></div>
+        <div class="field"><input id="stickyText" placeholder="Teks di atas foto (opsional)" maxlength="2000"></div>
+        <div class="row">
+          <button type="button" class="primary fit" id="stickySave">Simpan dan pasang</button>
+          <button type="button" class="fit" id="stickyRepost">Pindah ke bawah sekarang</button>
+          <button type="button" class="fit danger" id="stickyClear">Hapus sticky</button>
+        </div>
+        <div id="stickyStatus" role="status" style="margin-top:10px;font-size:14px"></div>
+      </section>
+    </div>
+
+    <aside class="col">
+      <div class="preview" aria-label="Pratinjau pesan">
+        <div class="pv-head">
+          <div class="pv-av">E</div>
+          <div class="pv-body">
+            <div><span class="pv-name">Evanthe</span><span class="pv-tag">APP</span></div>
+            <div id="pvContent"></div>
+            <div id="pvEmbed"></div>
+            <div id="pvAtt"></div>
+            <div class="pv-btns" id="pvBtns"></div>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+const SUPABASE_URL = "https://tuttajzciaemhoiqokcz.supabase.co";
+const SUPABASE_ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InR1dHRhanpjaWFlbWhvaXFva2N6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5MzgzMDYsImV4cCI6MjExMjUxNDMwNn0.HRAh99f6zxbB1mJJ8Ohgphz_xNuE2G3dpnxlJS8OAak";
+const FN = SUPABASE_URL + "/functions/v1/panel-send";
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON);
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+let session = null, inited = false, botReady = false;
+let roles = [], channels = [], files = [], buttons = [];
+const COLORS = ["#e8873a","#5865f2","#57f287","#ed4245","#fee75c","#eb459e","#ffffff"];
+
+/* ---------- Auth ---------- */
+async function boot() {
+  const { data } = await sb.auth.getSession();
+  setSession(data.session);
+  sb.auth.onAuthStateChange((_e, s) => setSession(s));
+}
+function setSession(s) {
+  session = s;
+  $("login").hidden = !!s;
+  $("app").hidden = !s;
+  if (s) {
+    $("who").textContent = s.user.email;
+    if (!inited) init();
+  } else {
+    inited = false;
+  }
+}
+$("loginForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  $("loginErr").textContent = "";
+  $("loginBtn").disabled = true;
+  const { error } = await sb.auth.signInWithPassword({ email: $("email").value.trim(), password: $("pass").value });
+  $("loginBtn").disabled = false;
+  if (error) $("loginErr").textContent = "Email atau password salah.";
+});
+$("logout").addEventListener("click", () => sb.auth.signOut());
+
+async function call(body, isForm) {
+  const headers = { Authorization: "Bearer " + session.access_token, apikey: SUPABASE_ANON };
+  if (!isForm) headers["Content-Type"] = "application/json";
+  let r;
+  try {
+    r = await fetch(FN, { method: "POST", headers, body: isForm ? body : JSON.stringify(body) });
+  } catch (_) {
+    return { ok: false, error: "Tidak bisa terhubung ke server." };
+  }
+  const j = await r.json().catch(() => ({ ok: false, error: "Respons server tidak terbaca." }));
+  if (r.status === 401) {
+    await sb.auth.signOut();
+    $("loginErr").textContent = "Akun ini belum terdaftar sebagai admin panel.";
+  }
+  return j;
+}
+
+async function init() {
+  inited = true;
+  const j = await call({ action: "init" });
+  if (!j.ok) return;
+  channels = j.channels || [];
+  roles = j.roles || [];
+  botReady = !!j.botReady;
+  $("channel").innerHTML = channels.map((c) => `<option value="${esc(c.slug)}">${esc((c.emoji || "#") + " " + c.label)}</option>`).join("");
+  $("botBanner").hidden = botReady;
+  $("pin").disabled = !botReady;
+  renderButtons();
+  render();
+  loadSticky();
+}
+
+/* ---------- Toolbar format teks ---------- */
+const TOOLS = [
+  ["h1","Judul besar","H1"],["h2","Judul sedang","H2"],["h3","Judul kecil","H3"],["sm","Teks mini","Aa"],"|",
+  ["bold","Tebal","<b>B</b>"],["italic","Miring","<i>I</i>"],["underline","Garis bawah","<u>U</u>"],["strike","Coret","<s>S</s>"],"|",
+  ["code","Kode","&lt;/&gt;"],["spoiler","Spoiler","||"],["quote","Kutipan","&ldquo;"],["bullet","Daftar","&bull;"],["link","Tautan","Link"],
+];
+document.querySelectorAll(".tb").forEach((tb) => {
+  tb.innerHTML = TOOLS.map((t) => t === "|" ? '<span class="sep"></span>' : `<button type="button" data-t="${t[0]}" title="${t[1]}" aria-label="${t[1]}">${t[2]}</button>`).join("");
+  tb.addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-t]");
+    if (b) fmt(tb.dataset.for, b.dataset.t);
+  });
+});
+
+function fmt(id, t) {
+  const el = $(id), v = el.value;
+  const a = el.selectionStart, b = el.selectionEnd, sel = v.slice(a, b);
+  const wrap = { bold: "**", italic: "*", underline: "__", strike: "~~", code: "`", spoiler: "||" };
+  const pre = { h1: "# ", h2: "## ", h3: "### ", sm: "-# ", quote: "> ", bullet: "- " };
+  let out, ns, ne;
+  if (wrap[t]) {
+    const w = wrap[t];
+    out = v.slice(0, a) + w + sel + w + v.slice(b);
+    ns = a + w.length; ne = ns + sel.length;
+  } else if (pre[t]) {
+    const ls = v.lastIndexOf("\n", a - 1) + 1;
+    let le = v.indexOf("\n", b); if (le < 0) le = v.length;
+    const p = pre[t];
+    const lines = v.slice(ls, le).split("\n");
+    const all = lines.every((l) => l.startsWith(p));
+    const block = lines.map((l) => all ? l.slice(p.length) : p + l.replace(/^(#{1,3} |-# |> |- )/, "")).join("\n");
+    out = v.slice(0, ls) + block + v.slice(le);
+    ns = ls; ne = ls + block.length;
+  } else if (t === "link") {
+    const txt = sel || "teks";
+    out = v.slice(0, a) + `[${txt}](https://)` + v.slice(b);
+    ns = a + txt.length + 3; ne = ns + 8;
+  } else return;
+  el.value = out;
+  el.focus();
+  el.setSelectionRange(ns, ne);
+  render();
+}
+
+/* ---------- Warna embed ---------- */
+$("swatches").innerHTML = COLORS.map((c) => `<button type="button" class="sw" style="background:${c}" data-c="${c}" aria-label="Warna ${c}"></button>`).join("");
+$("swatches").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-c]");
+  if (b) setColor(b.dataset.c);
+});
+function setColor(c) {
+  $("colorHex").value = c;
+  $("colorPick").value = c;
+  render();
+}
+$("colorPick").addEventListener("input", (e) => setColor(e.target.value));
+$("colorHex").addEventListener("input", (e) => {
+  const v = e.target.value.trim();
+  if (/^#[0-9a-fA-F]{6}$/.test(v)) { $("colorPick").value = v; }
+  render();
+});
+const curColor = () => /^#[0-9a-fA-F]{6}$/.test($("colorHex").value.trim()) ? $("colorHex").value.trim() : "#e8873a";
+
+/* ---------- Lampiran ---------- */
+$("fileIn").addEventListener("change", (e) => {
+  for (const f of e.target.files) if (f.size > 0) files.push(f);
+  e.target.value = "";
+  renderFiles();
+});
+function renderFiles() {
+  $("fileList").innerHTML = files.map((f, i) => `<div class="chip"><span>${esc(f.name)} (${(f.size / 1024).toFixed(0)} KB)</span><button type="button" class="x" data-rm="${i}" aria-label="Hapus lampiran">✕</button></div>`).join("");
+  const keep = $("eimgFile").value;
+  $("eimgFile").innerHTML = '<option value="">Atau pilih dari lampiran</option>' +
+    files.map((f, i) => f.type.startsWith("image/") ? `<option value="${i}">${esc(f.name)}</option>` : "").join("");
+  $("eimgFile").value = files[keep] ? keep : "";
+  render();
+}
+$("fileList").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-rm]");
+  if (!b) return;
+  const i = Number(b.dataset.rm);
+  const used = $("eimgFile").value;
+  files.splice(i, 1);
+  if (used !== "" && Number(used) >= i) $("eimgFile").value = "";
+  renderFiles();
+});
+
+/* ---------- Tombol ---------- */
+$("btnAdd").addEventListener("click", () => {
+  if (buttons.length >= 25) return;
+  buttons.push({ kind: "link", label: "", url: "", roleId: "", style: 2 });
+  renderButtons(); render();
+});
+function renderButtons() {
+  $("btnList").innerHTML = buttons.map((b, i) => {
+    const kindSel = `<select data-i="${i}" data-f="kind" aria-label="Jenis tombol">
+      <option value="link"${b.kind === "link" ? " selected" : ""}>Link</option>
+      <option value="role"${b.kind === "role" ? " selected" : ""}>Ambil role</option>
+      <option value="ticket"${b.kind === "ticket" ? " selected" : ""}>Open ticket</option></select>`;
+    let extra = "";
+    if (b.kind === "link") extra = `<input data-i="${i}" data-f="url" placeholder="https://..." value="${esc(b.url)}" aria-label="URL tombol">`;
+    if (b.kind === "role") {
+      extra = roles.length
+        ? `<select data-i="${i}" data-f="roleId" aria-label="Role"><option value="">Pilih role</option>${roles.map((r) => `<option value="${r.id}"${b.roleId === r.id ? " selected" : ""}>${esc(r.name)}</option>`).join("")}</select>`
+        : `<input data-i="${i}" data-f="roleId" placeholder="ID role" value="${esc(b.roleId)}" aria-label="ID role">`;
+    }
+    const dots = b.kind === "link" ? "" :
+      `<div class="dots"><span class="hint" style="margin:0">Warna</span>${[1,2,3,4].map((s) => `<button type="button" class="dot s${s}${b.style === s ? " on" : ""}" data-i="${i}" data-style="${s}" aria-label="Warna tombol ${s}"></button>`).join("")}</div>`;
+    return `<div class="bcard"><div class="row">${kindSel}<input data-i="${i}" data-f="label" placeholder="Teks tombol" value="${esc(b.label)}" maxlength="80" aria-label="Teks tombol"><button type="button" class="x" data-del="${i}" aria-label="Hapus tombol">✕</button></div>${extra}${dots}</div>`;
+  }).join("");
+}
+$("btnList").addEventListener("input", (e) => {
+  const t = e.target, i = t.dataset.i, f = t.dataset.f;
+  if (i === undefined || !f) return;
+  buttons[i][f] = t.value;
+  if (f === "kind") {
+    buttons[i].style = t.value === "ticket" ? 3 : 2;
+    renderButtons();
+  }
+  render();
+});
+$("btnList").addEventListener("click", (e) => {
+  const d = e.target.closest("[data-del]");
+  if (d) { buttons.splice(Number(d.dataset.del), 1); renderButtons(); render(); return; }
+  const s = e.target.closest("[data-style]");
+  if (s) { buttons[Number(s.dataset.i)].style = Number(s.dataset.style); renderButtons(); render(); }
+});
+
+/* ---------- Pratinjau ---------- */
+function inline(t) {
+  return t
+    .replace(/`([^`]+)`/g, "<code>$1</code>")
+    .replace(/\*\*(.+?)\*\*/g, "<b>$1</b>")
+    .replace(/__(.+?)__/g, "<u>$1</u>")
+    .replace(/\*(.+?)\*/g, "<i>$1</i>")
+    .replace(/~~(.+?)~~/g, "<s>$1</s>")
+    .replace(/\|\|(.+?)\|\|/g, '<span class="spoiler">$1</span>')
+    .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>')
+    .replace(/&lt;@&amp;(\d+)&gt;/g, (_m, id) => `<span class="mention">@${esc((roles.find((r) => r.id === id) || {}).name || "role")}</span>`)
+    .replace(/@(everyone|here)/g, '<span class="mention">@$1</span>');
+}
+function md(src) {
+  if (!src) return "";
+  return esc(src).split("\n").map((l) => {
+    let m;
+    if ((m = l.match(/^### (.*)$/))) return `<div class="h3">${inline(m[1])}</div>`;
+    if ((m = l.match(/^## (.*)$/))) return `<div class="h2">${inline(m[1])}</div>`;
+    if ((m = l.match(/^# (.*)$/))) return `<div class="h1">${inline(m[1])}</div>`;
+    if ((m = l.match(/^-# (.*)$/))) return `<div class="sm">${inline(m[1])}</div>`;
+    if ((m = l.match(/^&gt; (.*)$/))) return `<div class="q">${inline(m[1])}</div>`;
+    if ((m = l.match(/^[-*] (.*)$/))) return `<div>&bull; ${inline(m[1])}</div>`;
+    return l === "" ? "<br>" : `<div>${inline(l)}</div>`;
+  }).join("");
+}
+const objUrls = new Map();
+const fileUrl = (f) => { if (!objUrls.has(f)) objUrls.set(f, URL.createObjectURL(f)); return objUrls.get(f); };
+const BTN_COLORS = { 1: "#5865f2", 2: "#4e5058", 3: "#248046", 4: "#da373c" };
+
+function render() {
+  const c = $("content").value;
+  $("pvContent").innerHTML = md(c);
+
+  const usedIdx = $("eimgFile").value;
+  let embedHtml = "";
+  if ($("embedOn").checked) {
+    const t = $("etitle").value, d = $("edesc").value, foot = $("efoot").value;
+    let img = "";
+    if (usedIdx !== "" && files[usedIdx]) img = fileUrl(files[usedIdx]);
+    else if (/^https?:\/\//.test($("eimgUrl").value.trim())) img = $("eimgUrl").value.trim();
+    const th = /^https?:\/\//.test($("ethumb").value.trim()) ? $("ethumb").value.trim() : "";
+    embedHtml = `<div class="pv-embed"><div class="pv-bar" style="background:${curColor()}"></div><div class="pv-ebody">
+      ${t ? `<div class="pv-etitle">${esc(t)}</div>` : ""}
+      <div>${md(d)}</div>
+      ${th ? `<img src="${esc(th)}" alt="" style="max-width:80px;float:right">` : ""}
+      ${img ? `<img src="${esc(img)}" alt="">` : ""}
+      ${foot ? `<div class="pv-foot">${esc(foot)}</div>` : ""}</div></div>`;
+  }
+  $("pvEmbed").innerHTML = embedHtml;
+  $("embedBox").hidden = !$("embedOn").checked;
+
+  $("pvAtt").innerHTML = files.map((f, i) => {
+    if (String(i) === usedIdx && $("embedOn").checked) return "";
+    return f.type.startsWith("image/") ? `<div class="pv-att"><img src="${fileUrl(f)}" alt="${esc(f.name)}"></div>` : `<div class="pv-file">${esc(f.name)}</div>`;
+  }).join("");
+
+  $("pvBtns").innerHTML = buttons.filter((b) => b.label.trim()).map((b) => {
+    const bg = b.kind === "link" ? BTN_COLORS[2] : BTN_COLORS[b.style] || BTN_COLORS[2];
+    return `<span class="pv-btn" style="background:${bg}">${esc(b.label)}${b.kind === "link" ? " ↗" : ""}</span>`;
+  }).join("");
+
+  if (!c && !embedHtml && !files.length && !buttons.length) {
+    $("pvContent").innerHTML = '<span class="ph">Pratinjau pesan muncul di sini.</span>';
+  }
+}
+["content","etitle","edesc","efoot","eimgUrl","eimgFile","ethumb"].forEach((id) => $(id).addEventListener("input", render));
+$("embedOn").addEventListener("change", render);
+
+/* ---------- Kirim ---------- */
+function setStatus(el, msg, cls, warns) {
+  el.className = cls || "";
+  el.innerHTML = esc(msg) + (warns || []).map((w) => `<div class="warn">${esc(w)}</div>`).join("");
+}
+$("sendBtn").addEventListener("click", async () => {
+  const st = $("status");
+  const payload = {
+    content: $("content").value,
+    buttons: buttons.filter((b) => b.label.trim()),
+  };
+  if ($("embedOn").checked) {
+    const img = $("eimgFile").value !== "" ? { file: Number($("eimgFile").value) } : { url: $("eimgUrl").value.trim() };
+    payload.embed = {
+      title: $("etitle").value, description: $("edesc").value, footer: $("efoot").value,
+      color: parseInt(curColor().slice(1), 16), image: img, thumbnail: { url: $("ethumb").value.trim() },
+    };
+  }
+  const fd = new FormData();
+  fd.append("channel", $("channel").value);
+  fd.append("payload", JSON.stringify(payload));
+  fd.append("mentions", $("mentions").checked ? "1" : "0");
+  fd.append("pin", $("pin").checked ? "1" : "0");
+  files.forEach((f) => fd.append("files", f, f.name));
+
+  $("sendBtn").disabled = true;
+  setStatus(st, "Mengirim...", "");
+  const j = await call(fd, true);
+  $("sendBtn").disabled = false;
+  if (j.ok) {
+    const via = j.mode === "bot" ? "lewat bot" : "lewat webhook";
+    setStatus(st, `Terkirim ke #${$("channel").value} ${via}.`, "ok", j.warnings);
+    loadSticky();
+  } else {
+    setStatus(st, j.error || "Gagal mengirim.", "bad");
+  }
+});
+$("resetBtn").addEventListener("click", () => {
+  ["content","etitle","edesc","efoot","eimgUrl","ethumb"].forEach((id) => ($(id).value = ""));
+  $("embedOn").checked = false; $("pin").checked = false; $("mentions").checked = false;
+  files = []; buttons = [];
+  setColor("#e8873a");
+  renderFiles(); renderButtons(); render();
+  setStatus($("status"), "", "");
+});
+
+/* ---------- Sticky ---------- */
+async function loadSticky() {
+  const j = await call({ action: "sticky_get", channel: $("channel").value });
+  if (!j.ok) return;
+  const s = j.sticky;
+  $("stickyInfo").textContent = s ? `Sticky aktif: ${s.file_name.replace(/^\d+_/, "")}` : "Belum ada foto sticky di channel ini.";
+  $("stickyText").value = s ? s.content || "" : "";
+  setStatus($("stickyStatus"), "", "");
+}
+$("channel").addEventListener("change", loadSticky);
+$("stickySave").addEventListener("click", async () => {
+  const fd = new FormData();
+  fd.append("action", "sticky_set");
+  fd.append("channel", $("channel").value);
+  fd.append("content", $("stickyText").value);
+  const f = $("stickyFile").files[0];
+  if (f) fd.append("file", f, f.name);
+  setStatus($("stickyStatus"), "Memasang sticky...", "");
+  const j = await call(fd, true);
+  if (j.ok) { setStatus($("stickyStatus"), "Sticky terpasang di paling bawah.", "ok"); $("stickyFile").value = ""; loadSticky(); }
+  else setStatus($("stickyStatus"), j.error || "Gagal memasang sticky.", "bad");
+});
+$("stickyRepost").addEventListener("click", async () => {
+  setStatus($("stickyStatus"), "Memindahkan...", "");
+  const j = await call({ action: "sticky_repost", channel: $("channel").value });
+  setStatus($("stickyStatus"), j.ok ? "Sticky dipindah ke paling bawah." : j.error || "Gagal.", j.ok ? "ok" : "bad");
+});
+$("stickyClear").addEventListener("click", async () => {
+  if (!confirm("Hapus foto sticky di channel ini?")) return;
+  const j = await call({ action: "sticky_clear", channel: $("channel").value });
+  setStatus($("stickyStatus"), j.ok ? "Sticky dihapus." : j.error || "Gagal.", j.ok ? "ok" : "bad");
+  loadSticky();
+});
+
+boot();
+</script>
+</body>
+</html>
