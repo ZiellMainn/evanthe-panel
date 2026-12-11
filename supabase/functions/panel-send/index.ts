@@ -1203,6 +1203,15 @@ async function handleJson(req: Request, j: any, admin: string) {
       }
       return reply(req, { ok: true, id: r.id });
     }
+    case "send_json": {
+      // Kirim pesan tanpa lampiran lewat JSON (dipakai ops / otomatisasi)
+      const fd = new FormData();
+      fd.append("channel", str(j.channel, 60));
+      fd.append("payload", JSON.stringify(j.payload ?? {}));
+      fd.append("mentions", j.mentions ? "1" : "0");
+      fd.append("pin", j.pin ? "1" : "0");
+      return await handleSend(req, fd, admin);
+    }
     case "role_edit": {
       if (!isId(j.role_id)) return reply(req, { ok: false, error: "Role tidak valid" }, 400);
       const body: any = {};
