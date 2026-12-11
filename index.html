@@ -1,242 +1,519 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="id">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex,nofollow">
 <title>Evanthe Panel</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1a1129">
+<link rel="icon" href="assets/logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#14161c; --panel:#1c1f27; --panel2:#242835; --line:#2f3443;
-  --text:#e9ebf2; --mute:#99a1b5; --accent:#e8873a; --accent2:#c4452d;
-  --ok:#3ba55d; --err:#ed4245;
-  font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --bg:#150e22;--bg2:#1d1430;--card:#251a3c;--card2:#2e2149;--line:#3f2d62;
+  --pink:#f29cc4;--pink2:#ff86b9;--lav:#b79be0;--cream:#fff1dc;--gold:#ffd88a;
+  --text:#f7efff;--muted:#b4a3cf;--ok:#8fd694;--bad:#ff7b98;--warn:#ffd27a;
+  --r:16px;--px:'Pixelify Sans',system-ui,sans-serif;
 }
 *{box-sizing:border-box}
-[hidden]{display:none!important}
-html,body{margin:0;background:var(--bg);color:var(--text);font-size:15px;line-height:1.5}
+html,body{margin:0}
+body{font-family:Nunito,system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;
+  background-image:radial-gradient(1200px 600px at 85% -10%,#3b2259 0,transparent 60%),radial-gradient(900px 500px at -10% 110%,#2b1a47 0,transparent 60%);
+  background-attachment:fixed}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.35;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cg fill='%23f29cc4' fill-opacity='.35'%3E%3Crect x='20' y='30' width='4' height='4'/%3E%3Crect x='24' y='34' width='4' height='4'/%3E%3Crect x='110' y='80' width='4' height='4'/%3E%3Crect x='114' y='76' width='4' height='4'/%3E%3Crect x='70' y='130' width='4' height='4'/%3E%3C/g%3E%3Cg fill='%23fff1dc' fill-opacity='.5'%3E%3Crect x='140' y='20' width='2' height='2'/%3E%3Crect x='50' y='90' width='2' height='2'/%3E%3Crect x='96' y='150' width='2' height='2'/%3E%3C/g%3E%3C/svg%3E")}
+a{color:var(--pink)}
+h1,h2,h3{font-family:var(--px);font-weight:700;letter-spacing:.3px;margin:0}
 button,input,select,textarea{font:inherit;color:inherit}
-input,select,textarea{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:9px 11px;width:100%}
-textarea{resize:vertical;min-height:90px}
-input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
-button{cursor:pointer;border:1px solid var(--line);background:var(--panel2);border-radius:8px;padding:8px 13px}
-button:hover{border-color:var(--accent)}
-button.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));border:0;font-weight:700;color:#fff;padding:11px 20px}
-button.primary:disabled{opacity:.5;cursor:wait}
-button.danger{border-color:#5a2b30;color:#ff9aa0}
-label{display:block;font-weight:600;margin:0 0 5px}
-.hint{color:var(--mute);font-size:13px;margin:5px 0 0}
-
-/* login */
-#login{min-height:100vh;display:grid;place-items:center;padding:20px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:26px;width:100%;max-width:380px}
-.brand{display:flex;align-items:center;gap:12px;margin-bottom:18px}
-.logo{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#f0a04b,#c4452d);display:grid;place-items:center;font-weight:800;font-size:22px;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.25)}
-.brand h1{font-size:20px;margin:0}
+input,select,textarea{width:100%;background:var(--bg2);border:2px solid var(--line);border-radius:12px;padding:10px 12px;outline:none;transition:border-color .15s}
+input:focus,select:focus,textarea:focus{border-color:var(--pink)}
+input[type=checkbox],input[type=radio]{width:auto;accent-color:var(--pink)}
+input[type=color]{padding:2px;height:42px;width:56px}
+textarea{min-height:110px;resize:vertical}
+select option{background:var(--bg2)}
+label{display:block;font-weight:700;font-size:14px;margin-bottom:6px}
+.hint{color:var(--muted);font-size:13px;margin:6px 0 0}
+.btn{display:inline-flex;align-items:center;gap:8px;justify-content:center;border:2px solid var(--line);background:var(--card2);border-radius:12px;padding:10px 16px;font-weight:700;cursor:pointer;transition:transform .08s,background .15s,border-color .15s;white-space:nowrap}
+.btn:hover{border-color:var(--lav)}
+.btn:active{transform:translateY(1px)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.primary{background:linear-gradient(180deg,var(--pink2),#e86aa6);border-color:#ffb3d4;color:#2a0f22;box-shadow:0 4px 0 #a8416f}
+.btn.primary:active{box-shadow:0 2px 0 #a8416f;transform:translateY(2px)}
+.btn.danger{border-color:#7a2a44;color:var(--bad)}
+.btn.small{padding:6px 10px;font-size:13px;border-radius:10px}
+.btn.ghost{background:transparent}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.grow{flex:1;min-width:0}
+.card{background:linear-gradient(180deg,var(--card),#21173a);border:2px solid var(--line);border-radius:var(--r);padding:18px;box-shadow:0 6px 0 #0d0816}
+.card+.card{margin-top:16px}
+.card h2{font-size:20px;margin-bottom:4px}
+.card .sub{color:var(--muted);font-size:14px;margin:0 0 14px}
 .field{margin-bottom:14px}
-.err{color:var(--err);min-height:20px;margin:8px 0 0;font-size:14px}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:800;background:var(--bg2);border:1px solid var(--line)}
+.pill.ok{color:var(--ok);border-color:#3e6a43}.pill.bad{color:var(--bad);border-color:#7a2a44}.pill.warn{color:var(--warn);border-color:#7a6230}
+.status{margin-top:12px;font-size:14px;font-weight:700}
+.status.ok{color:var(--ok)}.status.err{color:var(--bad)}.status .warn{color:var(--warn);font-weight:600}
+[hidden]{display:none!important}
 
-/* app */
-header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 22px;border-bottom:1px solid var(--line);background:var(--panel)}
-header.top .brand{margin:0}
-header.top small{color:var(--mute)}
-.wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:22px;padding:22px;max-width:1280px;margin:0 auto}
-@media(max-width:960px){.wrap{grid-template-columns:1fr;padding:14px}}
-.col{display:flex;flex-direction:column;gap:16px;min-width:0}
-.sec{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
-.sec h2{font-size:16px;margin:0 0 12px}
-.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.row>*{flex:1 1 auto}
-.row>.fit{flex:0 0 auto;width:auto}
-.banner{background:#3a2b17;border:1px solid #6b4a1d;border-radius:10px;padding:10px 13px;font-size:14px}
+/* Login */
+#login{min-height:100vh;display:grid;place-items:center;padding:20px}
+#login .card{width:min(420px,100%);text-align:center}
+#login img.logo{width:120px;height:120px;border-radius:28px;border:3px solid var(--pink);image-rendering:pixelated;box-shadow:0 8px 0 #0d0816}
+#login h1{font-size:30px;margin:14px 0 2px;color:var(--cream)}
+#login form{text-align:left;margin-top:18px}
+.err{color:var(--bad);min-height:20px;font-weight:700;font-size:14px}
 
-/* toolbar */
+/* Layout */
+#app{display:grid;grid-template-columns:250px 1fr;min-height:100vh}
+nav.side{position:sticky;top:0;height:100vh;padding:18px 14px;border-right:2px solid var(--line);background:rgba(21,14,34,.85);backdrop-filter:blur(6px);display:flex;flex-direction:column;gap:6px}
+.brand{display:flex;gap:10px;align-items:center;padding:4px 6px 14px}
+.brand img{width:46px;height:46px;border-radius:12px;border:2px solid var(--pink)}
+.brand b{font-family:var(--px);font-size:20px;color:var(--cream)}
+.brand small{color:var(--muted)}
+nav.side a{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;color:var(--text);text-decoration:none;font-weight:700;border:2px solid transparent}
+nav.side a .ic{width:26px;text-align:center;font-size:18px}
+nav.side a:hover{background:var(--card)}
+nav.side a.on{background:var(--card2);border-color:var(--pink);color:var(--cream)}
+nav.side .foot{margin-top:auto;display:flex;flex-direction:column;gap:8px}
+main.view{padding:24px clamp(14px,3vw,36px) 90px;max-width:1240px;width:100%}
+.ph{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:18px;flex-wrap:wrap}
+.ph h1{font-size:30px;color:var(--cream)}
+.ph p{margin:4px 0 0;color:var(--muted)}
+.two{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:18px;align-items:start}
+.sticky-col{position:sticky;top:18px}
+
+/* Hero */
+.hero{position:relative;border-radius:22px;overflow:hidden;border:3px solid var(--line);box-shadow:0 8px 0 #0d0816;margin-bottom:18px;aspect-ratio:16/5;background:#2b1a47 url(assets/banner.jpg) center/cover}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(21,14,34,.92) 0,rgba(21,14,34,.55) 45%,transparent 75%)}
+.hero .in{position:absolute;inset:0;z-index:1;display:flex;align-items:center;gap:18px;padding:22px}
+.hero img{width:86px;height:86px;border-radius:22px;border:3px solid var(--pink)}
+.hero h1{font-size:clamp(24px,3.4vw,38px);color:var(--cream);text-shadow:0 3px 0 #000}
+.hero p{margin:4px 0 0;color:#f3dff0}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
+.stat{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:14px}
+.stat b{display:block;font-family:var(--px);font-size:26px;color:var(--cream)}
+.stat span{color:var(--muted);font-size:13px;font-weight:700}
+.checks{display:flex;flex-direction:column;gap:8px}
+.chk{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:var(--bg2);border:1px solid var(--line)}
+.chk .i{font-size:18px;line-height:1.2}
+.chk b{display:block}
+.chk small{color:var(--muted)}
+.quick{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.quick a{display:flex;flex-direction:column;gap:4px;padding:14px;border-radius:14px;background:var(--bg2);border:2px solid var(--line);text-decoration:none;color:var(--text);font-weight:800}
+.quick a:hover{border-color:var(--pink)}
+.quick a span{font-size:24px}
+.quick a small{color:var(--muted);font-weight:600}
+
+/* Composer */
+.step{display:flex;gap:12px;align-items:flex-start}
+.step .n{flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-family:var(--px);background:var(--pink);color:#2a0f22;font-weight:700;box-shadow:0 3px 0 #a8416f}
+.step .b{flex:1;min-width:0}
+.step+.step{margin-top:18px;padding-top:18px;border-top:2px dashed var(--line)}
 .tb{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px}
-.tb button{padding:5px 9px;min-width:34px;font-size:13px}
-.tb .sep{width:1px;background:var(--line);margin:0 3px}
-
-/* colors */
-.swatches{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}
-.sw{width:26px;height:26px;border-radius:50%;padding:0;border:2px solid transparent}
-.sw:hover,.sw.on{border-color:#fff}
-input[type=color]{padding:2px;height:40px;width:52px;flex:0 0 52px}
-
-/* buttons builder */
-.bcard{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:10px;display:flex;flex-direction:column;gap:8px}
-.bcard select{flex:0 0 140px;width:140px}
-.x{flex:0 0 auto;width:36px;padding:7px 0}
-.dots{display:flex;gap:8px;align-items:center}
-.dot{width:26px;height:26px;border-radius:50%;padding:0;border:2px solid transparent}
+.tb button{background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:4px 9px;cursor:pointer;font-size:13px;min-width:34px}
+.tb button:hover{border-color:var(--pink)}
+.tb .sep{width:1px;background:var(--line);margin:0 4px}
+.tpls{display:flex;gap:8px;flex-wrap:wrap}
+.tpls button{border:2px dashed var(--line);background:transparent;border-radius:12px;padding:8px 12px;cursor:pointer;font-weight:700}
+.tpls button:hover{border-color:var(--pink);background:var(--card2)}
+details.more{border:2px solid var(--line);border-radius:14px;padding:0 14px;background:var(--bg2)}
+details.more+details.more{margin-top:10px}
+details.more>summary{cursor:pointer;padding:12px 0;font-weight:800;list-style:none;display:flex;justify-content:space-between}
+details.more>summary::after{content:"＋";color:var(--pink)}
+details.more[open]>summary::after{content:"－"}
+details.more>div{padding-bottom:14px}
+.sw{width:30px;height:30px;border-radius:8px;border:2px solid #0006;cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chip{display:inline-flex;gap:6px;align-items:center;background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:4px 6px 4px 12px;font-size:13px}
+.chip button,.x{border:0;background:#0003;border-radius:999px;width:24px;height:24px;cursor:pointer;color:var(--muted)}
+.bcard{border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px;background:var(--card)}
+.bcard .row>*{flex:1}
+.bcard .row>.x{flex:none}
+.dot{width:22px;height:22px;border-radius:6px;border:2px solid transparent;cursor:pointer}
 .dot.on{border-color:#fff}
 .s1{background:#5865f2}.s2{background:#4e5058}.s3{background:#248046}.s4{background:#da373c}
+.editing{background:#3b2450;border:2px solid var(--pink);border-radius:12px;padding:10px 12px;margin-bottom:14px;font-weight:700}
 
-/* files */
-.chips{display:flex;flex-direction:column;gap:6px;margin-top:8px}
-.chip{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:13px}
-.chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-
-#status{margin-top:12px;font-size:14px;min-height:20px}
-#status.ok{color:#7ee09b}#status.bad{color:#ff9aa0}
-.warn{color:#f3c569;margin-top:4px}
-
-/* preview (gaya Discord) */
-.preview{position:sticky;top:16px;background:#313338;border-radius:12px;padding:16px;color:#dbdee1;font-family:"gg sans","Noto Sans","Plus Jakarta Sans",system-ui,sans-serif;font-size:15px;max-height:calc(100vh - 32px);overflow:auto}
-@media(max-width:960px){.preview{position:static;max-height:none}}
-.pv-head{display:flex;gap:12px}
-.pv-av{width:40px;height:40px;border-radius:50%;flex:0 0 40px;background:linear-gradient(135deg,#f0a04b,#c4452d);display:grid;place-items:center;font-weight:800;color:#fff}
-.pv-name{font-weight:600;color:#fff}
-.pv-tag{background:#5865f2;color:#fff;font-size:11px;border-radius:4px;padding:0 5px;margin-left:6px;vertical-align:1px}
-.pv-body{min-width:0;flex:1}
-.pv-body .h1{font-size:1.5em;font-weight:700;margin:.3em 0}
-.pv-body .h2{font-size:1.25em;font-weight:700;margin:.3em 0}
-.pv-body .h3{font-size:1.05em;font-weight:700;margin:.2em 0}
-.pv-body .sm{font-size:.8em;color:#949ba4}
-.pv-body .q{border-left:4px solid #4e5058;padding-left:10px;margin:2px 0}
-.pv-body code{background:#1e1f22;border-radius:4px;padding:1px 5px;font-size:.9em}
-.pv-body a{color:#00a8fc;text-decoration:none}
-.pv-body .spoiler{background:#1e1f22;color:transparent;border-radius:4px;cursor:pointer}
-.pv-body .spoiler:hover{color:inherit;background:#3b3d45}
-.pv-body .mention{background:rgba(88,101,242,.3);color:#c9cdfb;border-radius:4px;padding:0 3px}
-.pv-body .ph{color:#6d717a}
-.pv-embed{display:flex;margin-top:6px;max-width:100%}
-.pv-bar{width:4px;border-radius:4px 0 0 4px;flex:0 0 4px}
-.pv-ebody{background:#2b2d31;border-radius:0 4px 4px 0;padding:10px 14px;min-width:0;border:1px solid #232428;border-left:0}
-.pv-etitle{font-weight:700;color:#fff;margin-bottom:4px}
-.pv-ebody img,.pv-att img{max-width:100%;border-radius:6px;margin-top:8px;display:block}
-.pv-foot{font-size:12px;color:#949ba4;margin-top:8px}
+/* Discord preview */
+.dpv{background:#313338;border-radius:14px;padding:16px;color:#dbdee1;font-size:15px;line-height:1.4;border:2px solid #1e1f22}
+.dpv .msg{display:flex;gap:14px}
+.dpv .av{width:40px;height:40px;border-radius:50%;flex:none;background:#5865f2 center/cover}
+.dpv .nm{font-weight:700;color:#fff}
+.dpv .tag{background:#5865f2;color:#fff;font-size:10px;border-radius:4px;padding:1px 5px;margin-left:6px;vertical-align:2px;font-weight:700}
+.dpv .time{color:#949ba4;font-size:12px;margin-left:6px}
+.dpv .h1{font-size:24px;font-weight:800;color:#f2f3f5}.dpv .h2{font-size:20px;font-weight:800}.dpv .h3{font-size:16px;font-weight:800}
+.dpv .smt{font-size:12px;color:#949ba4}
+.dpv .q{border-left:4px solid #4e5058;padding-left:10px}
+.dpv code{background:#2b2d31;border-radius:4px;padding:0 4px;font-size:13px}
+.dpv .spoiler{background:#1e1f22;color:transparent;border-radius:3px}
+.dpv .spoiler:hover{color:inherit}
+.dpv .mention{background:#5865f24d;color:#c9cdfb;border-radius:3px;padding:0 2px}
+.dpv a{color:#00a8fc}
+.pv-embed{display:flex;max-width:520px;background:#2b2d31;border-radius:4px;margin-top:6px;overflow:hidden}
+.pv-bar{width:4px;flex:none}
+.pv-ebody{padding:10px 14px 14px;min-width:0;flex:1}
+.pv-author{font-size:13px;font-weight:700;color:#fff;margin-bottom:4px}
+.pv-etitle{font-weight:800;color:#fff;margin-bottom:6px}
+.pv-ebody img.big{max-width:100%;border-radius:4px;margin-top:10px;display:block}
+.pv-ebody img.th{width:72px;height:72px;object-fit:cover;border-radius:4px;float:right;margin:0 0 6px 10px}
+.pv-fields{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.pv-fields .f{grid-column:span 3}.pv-fields .f.in{grid-column:span 1}
+.pv-fields b{display:block;color:#fff;font-size:13px}
+.pv-foot{font-size:12px;color:#b5bac1;margin-top:8px;clear:both}
+.pv-att img{max-width:300px;border-radius:8px;margin-top:6px;display:block}
+.pv-file{background:#2b2d31;border:1px solid #1e1f22;padding:10px;border-radius:8px;margin-top:6px;max-width:300px}
 .pv-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
-.pv-btn{border-radius:4px;padding:7px 14px;font-size:14px;font-weight:500;color:#fff;border:0}
-.pv-att{margin-top:8px}
-.pv-file{background:#2b2d31;border:1px solid #232428;border-radius:6px;padding:8px 12px;margin-top:6px;color:#00a8fc;font-size:14px}
+.pv-btn{color:#fff;border-radius:6px;padding:6px 14px;font-size:14px;font-weight:600}
+.pv-ph{color:#949ba4;font-style:italic}
+
+/* Lists */
+.list{display:flex;flex-direction:column;gap:10px}
+.item{display:flex;gap:12px;align-items:center;padding:12px;border-radius:14px;background:var(--bg2);border:2px solid var(--line)}
+.item img.av{width:44px;height:44px;border-radius:50%;background:var(--card2);flex:none;object-fit:cover}
+.item .t{flex:1;min-width:0}
+.item .t b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .t small{color:var(--muted)}
+.item .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.empty{color:var(--muted);text-align:center;padding:24px;border:2px dashed var(--line);border-radius:14px}
+.vars{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.vars button{border:1px solid var(--line);background:var(--card2);border-radius:8px;padding:3px 8px;cursor:pointer;font-size:12px;font-family:monospace;color:var(--pink)}
+.switch{display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--bg2);border:2px solid var(--line);border-radius:14px;cursor:pointer;font-weight:800}
+.switch input{width:22px;height:22px}
+.cmds{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.cmds div{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:10px}
+.cmds code{color:var(--pink);font-weight:800}
+.cmds small{display:block;color:var(--muted)}
+.imgpick{display:flex;gap:12px;align-items:center}
+.imgpick img{width:72px;height:72px;border-radius:16px;object-fit:cover;background:var(--bg2);border:2px solid var(--line)}
+.help{background:#2a1d45;border:2px dashed #6b4f99;border-radius:14px;padding:12px 14px;color:#e7dbf7;font-size:14px;margin-bottom:16px}
+.help b{color:var(--cream)}
+dialog{background:var(--card);color:var(--text);border:2px solid var(--pink);border-radius:18px;padding:20px;width:min(460px,92vw);box-shadow:0 10px 0 #0d0816}
+dialog::backdrop{background:#0009}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--card2);border:2px solid var(--pink);border-radius:14px;padding:12px 18px;font-weight:800;z-index:50;box-shadow:0 6px 0 #0d0816;max-width:90vw}
+.toast.err{border-color:var(--bad);color:var(--bad)}
+
+/* Mobile */
+.tabbar{display:none}
+@media (max-width:900px){
+  #app{grid-template-columns:1fr}
+  nav.side{display:none}
+  .tabbar{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:20;background:rgba(21,14,34,.96);border-top:2px solid var(--line);overflow-x:auto}
+  .tabbar a{flex:1 0 auto;min-width:64px;text-align:center;padding:8px 6px 10px;color:var(--muted);text-decoration:none;font-size:11px;font-weight:800}
+  .tabbar a span{display:block;font-size:20px}
+  .tabbar a.on{color:var(--pink)}
+  .two{grid-template-columns:1fr}
+  .sticky-col{position:static}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .hero{aspect-ratio:16/7}
+  .mtop{display:flex!important}
+}
+.mtop{display:none;justify-content:space-between;align-items:center;margin-bottom:14px}
+.mtop img{width:36px;height:36px;border-radius:10px;border:2px solid var(--pink)}
 </style>
 </head>
 <body>
 
+<!-- ============ LOGIN ============ -->
 <section id="login">
-  <form class="card" id="loginForm">
-    <div class="brand"><div class="logo">E</div><h1>Evanthe Panel</h1></div>
-    <div class="field"><label for="email">Username</label><input id="email" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required></div>
-    <div class="field"><label for="pass">Password</label><input id="pass" type="password" autocomplete="current-password" required></div>
-    <button class="primary" style="width:100%" id="loginBtn">Masuk</button>
-    <p class="err" id="loginErr" role="alert"></p>
-  </form>
+  <div class="card">
+    <img class="logo" src="assets/logo.png" alt="Logo Evanthe">
+    <h1>Evanthe Panel</h1>
+    <p class="hint" style="margin:0">Kelola Discord Evanthe dari satu tempat 🌸</p>
+    <form id="loginForm">
+      <div class="field"><label for="email">Username</label><input id="email" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required></div>
+      <div class="field"><label for="pass">Password</label><input id="pass" type="password" autocomplete="current-password" required></div>
+      <button class="btn primary" style="width:100%" id="loginBtn">Masuk</button>
+      <p class="err" id="loginErr" role="alert"></p>
+    </form>
+  </div>
 </section>
 
-<main id="app" hidden>
-  <header class="top">
-    <div class="brand"><div class="logo">E</div><div><strong>Evanthe Panel</strong><br><small id="who"></small></div></div>
-    <button type="button" id="logout">Keluar</button>
-  </header>
-
-  <div class="wrap">
-    <div class="col">
-      <div class="banner" id="botBanner" hidden>Bot belum tersambung. Pesan biasa tetap bisa dikirim, tapi tombol Role, tombol Tiket, dan Pin baru jalan setelah token bot dipasang di Supabase.</div>
-
-      <section class="sec">
-        <h2>Tujuan</h2>
-        <label for="channel">Channel</label>
-        <select id="channel"></select>
-      </section>
-
-      <section class="sec">
-        <h2>Pesan</h2>
-        <div class="tb" data-for="content"></div>
-        <textarea id="content" placeholder="Tulis pesan biasa di sini (opsional jika pakai embed)" maxlength="2000"></textarea>
-        <p class="hint">Format memakai Markdown Discord: judul besar, tebal, miring, dan seterusnya. Gunakan tombol di atas.</p>
-      </section>
-
-      <section class="sec">
-        <div class="row" style="justify-content:space-between">
-          <h2 style="margin:0">Embed</h2>
-          <label class="fit" style="margin:0;font-weight:500"><input id="embedOn" type="checkbox" style="width:auto"> Pakai embed</label>
-        </div>
-        <div id="embedBox" hidden style="margin-top:12px">
-          <div class="field"><label for="etitle">Judul</label><input id="etitle" maxlength="256"></div>
-          <div class="field">
-            <label for="edesc">Isi</label>
-            <div class="tb" data-for="edesc"></div>
-            <textarea id="edesc" maxlength="4096"></textarea>
-          </div>
-          <div class="field">
-            <label for="colorHex">Warna garis kiri</label>
-            <div class="row">
-              <input type="color" id="colorPick" value="#e8873a" class="fit" aria-label="Pilih warna">
-              <input id="colorHex" value="#e8873a" maxlength="7" style="max-width:120px" aria-label="Kode warna hex">
-            </div>
-            <div class="swatches" id="swatches"></div>
-          </div>
-          <div class="field">
-            <label for="eimgUrl">Gambar atau GIF besar</label>
-            <input id="eimgUrl" placeholder="Tempel link gambar/GIF (https://...)">
-            <select id="eimgFile" style="margin-top:8px"><option value="">Atau pilih dari lampiran</option></select>
-          </div>
-          <div class="field"><label for="ethumb">Gambar kecil di kanan (link)</label><input id="ethumb" placeholder="https://..."></div>
-          <div class="field" style="margin:0"><label for="efoot">Teks kaki</label><input id="efoot" maxlength="2048"></div>
-        </div>
-      </section>
-
-      <section class="sec">
-        <h2>Lampiran</h2>
-        <input id="fileIn" type="file" multiple>
-        <p class="hint">Foto, GIF, atau file lain. Maksimal 6 file, total 10 MB.</p>
-        <div class="chips" id="fileList"></div>
-      </section>
-
-      <section class="sec">
-        <div class="row" style="justify-content:space-between">
-          <h2 style="margin:0">Tombol</h2>
-          <button type="button" class="fit" id="btnAdd">Tambah tombol</button>
-        </div>
-        <div id="btnList" style="margin-top:12px"></div>
-        <p class="hint">Tombol link bisa dikirim lewat webhook. Tombol Role dan Tiket lewat bot. Discord hanya menyediakan 4 warna tombol: biru, abu-abu, hijau, merah. Tombol link selalu abu-abu.</p>
-      </section>
-
-      <section class="sec">
-        <h2>Kirim</h2>
-        <label style="font-weight:500"><input id="pin" type="checkbox" style="width:auto"> Sematkan (pin) pesan ini</label>
-        <p class="hint">Pesan masuk ke daftar pin channel (ikon pin di kanan atas). Butuh bot dengan izin Pin Messages.</p>
-        <label style="font-weight:500;margin-top:10px"><input id="mentions" type="checkbox" style="width:auto"> Izinkan ping @everyone, @here, dan role</label>
-        <div class="row" style="margin-top:14px">
-          <button type="button" class="primary fit" id="sendBtn">Kirim ke channel</button>
-          <button type="button" class="fit" id="resetBtn">Kosongkan</button>
-        </div>
-        <div id="status" role="status"></div>
-      </section>
-
-      <section class="sec">
-        <h2>Foto sticky di paling bawah</h2>
-        <p class="hint" style="margin:0 0 10px">Foto ini dihapus lalu dikirim ulang ke paling bawah setiap kali panel mengirim pesan ke channel ini. Berlaku per channel. Member yang mengobrol tidak memicunya.</p>
-        <p id="stickyInfo" class="hint" style="color:var(--text)"></p>
-        <div class="field"><input id="stickyFile" type="file" accept="image/png,image/jpeg,image/gif,image/webp"></div>
-        <div class="field"><input id="stickyText" placeholder="Teks di atas foto (opsional)" maxlength="2000"></div>
-        <div class="row">
-          <button type="button" class="primary fit" id="stickySave">Simpan dan pasang</button>
-          <button type="button" class="fit" id="stickyRepost">Pindah ke bawah sekarang</button>
-          <button type="button" class="fit danger" id="stickyClear">Hapus sticky</button>
-        </div>
-        <div id="stickyStatus" role="status" style="margin-top:10px;font-size:14px"></div>
-      </section>
+<!-- ============ APP ============ -->
+<div id="app" hidden>
+  <nav class="side" aria-label="Menu">
+    <div class="brand"><img src="assets/logo.png" alt=""><div><b>Evanthe</b><br><small>Halo, <span id="who"></span> ✿</small></div></div>
+    <div id="navLinks"></div>
+    <div class="foot">
+      <a href="https://discord.com/channels/1580858998381617306" target="_blank" rel="noopener" class="btn small ghost">Buka Discord ↗</a>
+      <button class="btn small ghost" id="logout">Keluar</button>
     </div>
+  </nav>
 
-    <aside class="col">
-      <div class="preview" aria-label="Pratinjau pesan">
-        <div class="pv-head">
-          <div class="pv-av">E</div>
-          <div class="pv-body">
-            <div><span class="pv-name">Evanthe</span><span class="pv-tag">APP</span></div>
-            <div id="pvContent"></div>
-            <div id="pvEmbed"></div>
-            <div id="pvAtt"></div>
-            <div class="pv-btns" id="pvBtns"></div>
+  <main class="view">
+    <div class="mtop"><img src="assets/logo.png" alt=""><button class="btn small ghost" id="logout2">Keluar</button></div>
+
+    <!-- ===== BERANDA ===== -->
+    <section data-view="home">
+      <div class="hero"><div class="in"><img id="gIcon" src="assets/logo.png" alt=""><div><h1 id="gName">Evanthe</h1><p>Panel admin Discord. Pilih menu di kiri untuk mulai.</p></div></div></div>
+      <div class="stats">
+        <div class="stat"><b id="stMembers">–</b><span>Member Discord</span></div>
+        <div class="stat"><b id="stOnline">–</b><span>Online di Discord</span></div>
+        <div class="stat"><b id="stMc">–</b><span>Pemain di Minecraft</span></div>
+        <div class="stat"><b id="stWelcome">–</b><span>Disambut bot</span></div>
+      </div>
+      <div class="two">
+        <div class="card">
+          <h2>✿ Mau ngapain hari ini?</h2>
+          <p class="sub">Shortcut ke hal yang paling sering dipakai.</p>
+          <div class="quick">
+            <a href="#send"><span>📣</span>Kirim pengumuman<small>Teks, embed, gambar, tombol</small></a>
+            <a href="#history"><span>🕘</span>Edit pesan lama<small>Ubah atau hapus kiriman</small></a>
+            <a href="#welcome"><span>🌸</span>Sambutan member<small>Atur pesan welcome</small></a>
+            <a href="#webhooks"><span>🪝</span>Kelola webhook<small>Buat, ganti nama & avatar</small></a>
+            <a href="#sticky"><span>📌</span>Foto sticky<small>Selalu di bawah channel</small></a>
+            <a href="#bot"><span>🤖</span>Bot & server<small>Slash command, tiket, ikon</small></a>
+          </div>
+        </div>
+        <div class="card">
+          <div class="row" style="justify-content:space-between"><h2>🩺 Kesehatan bot</h2><button class="btn small" id="recheck">Cek ulang</button></div>
+          <p class="sub">Semua harus centang hijau supaya fitur jalan penuh.</p>
+          <div class="checks" id="checks"><div class="empty">Memeriksa…</div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== KIRIM ===== -->
+    <section data-view="send" hidden>
+      <div class="ph"><div><h1>📣 Kirim Pesan</h1><p>Ikuti langkah 1 sampai 4. Pratinjau di kanan sama seperti di Discord.</p></div></div>
+      <div class="two">
+        <div class="card">
+          <div id="editBar" class="editing" hidden>✏️ Mode edit: kamu sedang mengubah pesan lama. <button class="btn small" id="cancelEdit">Batal edit</button></div>
+          <div class="step"><div class="n">1</div><div class="b">
+            <label for="channel">Kirim ke channel mana?</label>
+            <select id="channel"></select>
+            <p class="hint">Daftar ini berisi channel yang punya webhook. Tambah channel lain di menu <a href="#webhooks">Webhook</a>.</p>
+          </div></div>
+
+          <div class="step"><div class="n">2</div><div class="b">
+            <label>Mulai dari template (opsional)</label>
+            <div class="tpls" id="tpls"></div>
+          </div></div>
+
+          <div class="step"><div class="n">3</div><div class="b">
+            <label for="etitle">Judul</label>
+            <input id="etitle" maxlength="256" placeholder="Contoh: 🌸 Event Sakura Weekend">
+            <div class="field" style="margin-top:12px">
+              <label for="edesc">Isi pesan</label>
+              <div class="tb" data-for="edesc"></div>
+              <textarea id="edesc" maxlength="4096" placeholder="Tulis isi pengumuman di sini. Bisa pakai **tebal**, *miring*, daftar, dan link."></textarea>
+            </div>
+            <div class="field">
+              <label>Warna garis</label>
+              <div class="row"><div class="row" id="swatches" style="gap:6px"></div><input type="color" id="colorPick" value="#f29cc4" aria-label="Pilih warna sendiri"></div>
+            </div>
+            <div class="field" style="margin:0">
+              <label for="eimgUrl">Gambar besar / GIF</label>
+              <div class="row"><input id="eimgUrl" class="grow" placeholder="Tempel link gambar (https://…)"><label class="btn small" style="margin:0">Upload<input id="eimgUp" type="file" accept="image/*" hidden></label></div>
+              <div class="chips" id="eimgChip"></div>
+            </div>
+
+            <div style="margin-top:14px">
+              <details class="more"><summary>💬 Teks di luar kotak (ping role, @everyone)</summary><div>
+                <div class="tb" data-for="content"></div>
+                <textarea id="content" maxlength="2000" placeholder="Contoh: @everyone event mulai jam 8 malam!" style="min-height:70px"></textarea>
+                <label style="margin-top:10px;font-weight:600"><input id="mentions" type="checkbox"> Izinkan ping @everyone, @here, dan role</label>
+                <div class="vars" id="roleMentions"></div>
+              </div></details>
+              <details class="more"><summary>🔘 Tombol (link, ambil role, buka tiket)</summary><div>
+                <div id="btnList"></div>
+                <button type="button" class="btn small" id="btnAdd">＋ Tambah tombol</button>
+                <p class="hint">Tombol <b>Ambil role</b> dan <b>Buka tiket</b> dikirim lewat bot Evanthe.</p>
+              </div></details>
+              <details class="more"><summary>📝 Kolom info (fields)</summary><div>
+                <div id="fieldList"></div>
+                <button type="button" class="btn small" id="fieldAdd">＋ Tambah kolom</button>
+              </div></details>
+              <details class="more"><summary>🖼️ Gambar kecil, penulis, kaki pesan</summary><div>
+                <div class="field"><label for="eauthor">Teks kecil di atas judul</label><input id="eauthor" maxlength="256" placeholder="Contoh: Evanthe Team"></div>
+                <div class="field"><label for="ethumb">Gambar kecil di kanan (link)</label><input id="ethumb" placeholder="https://…"></div>
+                <div class="field"><label for="eurl">Link saat judul diklik</label><input id="eurl" placeholder="https://evanthe.my.id"></div>
+                <div class="field"><label for="efoot">Teks kaki</label><input id="efoot" maxlength="2048" placeholder="Contoh: Evanthe • Minecraft SMP"></div>
+                <label style="font-weight:600"><input id="etime" type="checkbox"> Tampilkan waktu kirim</label>
+              </div></details>
+              <details class="more"><summary>📎 Lampiran file</summary><div>
+                <input id="fileIn" type="file" multiple>
+                <p class="hint">Maksimal 6 file, total 10 MB.</p>
+                <div class="chips" id="fileList"></div>
+              </div></details>
+              <details class="more"><summary>🎭 Nama & foto pengirim</summary><div>
+                <div class="field"><label for="wname">Nama pengirim</label><input id="wname" maxlength="80" placeholder="Kosongkan = nama webhook (Evanthe)"></div>
+                <div class="field" style="margin:0"><label for="wavatar">Link foto pengirim</label><input id="wavatar" placeholder="Kosongkan = foto webhook"></div>
+                <p class="hint">Hanya untuk pesan tanpa tombol role/tiket.</p>
+              </div></details>
+            </div>
+          </div></div>
+
+          <div class="step"><div class="n">4</div><div class="b">
+            <label style="font-weight:600"><input id="pin" type="checkbox"> Sematkan (pin) di channel</label>
+            <div class="row" style="margin-top:12px">
+              <button type="button" class="btn primary" id="sendBtn">🚀 Kirim sekarang</button>
+              <button type="button" class="btn ghost" id="resetBtn">Kosongkan</button>
+              <button type="button" class="btn ghost" id="saveDraft">Simpan draf</button>
+            </div>
+            <div id="status" class="status" role="status"></div>
+          </div></div>
+        </div>
+
+        <div class="sticky-col">
+          <div class="card">
+            <h2>👀 Pratinjau</h2>
+            <p class="sub">Begini tampilannya di Discord.</p>
+            <div class="dpv"><div class="msg"><div class="av" id="pvAv"></div><div class="grow">
+              <div><span class="nm" id="pvName">Evanthe</span><span class="tag" id="pvTag">BOT</span><span class="time">Hari ini</span></div>
+              <div id="pvContent"></div><div id="pvEmbed"></div><div id="pvAtt"></div><div class="pv-btns" id="pvBtns"></div>
+            </div></div></div>
           </div>
         </div>
       </div>
-    </aside>
-  </div>
-</main>
+    </section>
+
+    <!-- ===== RIWAYAT ===== -->
+    <section data-view="history" hidden>
+      <div class="ph"><div><h1>🕘 Riwayat Kiriman</h1><p>Pesan yang dikirim dari panel ini. Klik Edit untuk memperbaiki typo tanpa kirim ulang.</p></div><button class="btn" id="histReload">Muat ulang</button></div>
+      <div class="card"><div class="list" id="histList"><div class="empty">Memuat…</div></div></div>
+    </section>
+
+    <!-- ===== WEBHOOK ===== -->
+    <section data-view="webhooks" hidden>
+      <div class="ph"><div><h1>🪝 Webhook</h1><p>Webhook = "akun pengirim" di tiap channel. Channel yang dipakai panel harus punya webhook.</p></div><button class="btn" id="whReload">Muat ulang</button></div>
+      <div class="help" id="whHelp" hidden></div>
+      <div class="two">
+        <div>
+          <div class="card">
+            <h2>✅ Dipakai panel</h2>
+            <p class="sub">Muncul di pilihan channel menu Kirim Pesan. Urutan bisa diatur dengan angka.</p>
+            <div class="list" id="whReg"><div class="empty">Memuat…</div></div>
+          </div>
+          <div class="card">
+            <h2>📦 Webhook lain di server</h2>
+            <p class="sub">Dibuat bot lain atau manual. Klik "Pakai di panel" kalau mau dipakai.</p>
+            <div class="list" id="whOther"><div class="empty">Memuat…</div></div>
+          </div>
+        </div>
+        <div class="sticky-col">
+          <div class="card">
+            <h2>＋ Buat webhook baru</h2>
+            <p class="sub">Langsung terdaftar di panel.</p>
+            <div class="field"><label for="nwCh">Channel</label><select id="nwCh"></select></div>
+            <div class="field"><label for="nwName">Nama pengirim</label><input id="nwName" value="Evanthe" maxlength="80"></div>
+            <div class="row field"><div style="width:90px"><label for="nwEmoji">Emoji</label><input id="nwEmoji" maxlength="8" placeholder="💬"></div><div class="grow"><label for="nwLabel">Nama di panel</label><input id="nwLabel" maxlength="60" placeholder="otomatis dari channel"></div></div>
+            <div class="field"><label>Foto</label><div class="imgpick"><img id="nwAvPv" src="assets/logo.png" alt=""><label class="btn small" style="margin:0">Ganti foto<input id="nwAv" type="file" accept="image/*" hidden></label></div></div>
+            <button class="btn primary" id="nwBtn">Buat webhook</button>
+            <div class="status" id="nwStatus"></div>
+          </div>
+          <div class="card">
+            <h2>🎨 Samakan semua webhook</h2>
+            <p class="sub">Ganti foto (dan nama) semua webhook panel sekaligus. Cocok setelah ganti tema.</p>
+            <div class="field"><div class="imgpick"><img id="bkAvPv" src="assets/logo.png" alt=""><label class="btn small" style="margin:0">Pilih foto<input id="bkAv" type="file" accept="image/*" hidden></label><button class="btn small" id="bkUseLogo">Pakai logo Evanthe</button></div></div>
+            <div class="field"><label for="bkName">Nama baru (opsional)</label><input id="bkName" maxlength="80" placeholder="Kosongkan = nama tetap"></div>
+            <button class="btn primary" id="bkBtn">Terapkan ke semua</button>
+            <div class="status" id="bkStatus"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== WELCOME ===== -->
+    <section data-view="welcome" hidden>
+      <div class="ph"><div><h1>🌸 Sambutan Member Baru</h1><p>Bot Evanthe menyapa otomatis setiap ada yang masuk server (maks. ±1 menit setelah join).</p></div></div>
+      <div class="help" id="wcHelp" hidden></div>
+      <div class="two">
+        <div class="card">
+          <label class="switch"><input type="checkbox" id="wcOn"> Nyalakan sambutan otomatis</label>
+          <div class="field" style="margin-top:14px"><label for="wcCh">Channel sambutan</label><select id="wcCh"></select></div>
+          <div class="field"><label for="wcTitle">Judul</label><input id="wcTitle" maxlength="256"></div>
+          <div class="field"><label for="wcText">Isi sambutan</label>
+            <div class="tb" data-for="wcText"></div>
+            <textarea id="wcText" maxlength="4000" style="min-height:170px"></textarea>
+            <div class="vars" id="wcVars"></div>
+            <p class="hint">Klik kode di atas untuk menyisipkan: nama member, ping member, nama server, atau nomor member.</p>
+          </div>
+          <div class="field"><label for="wcImg">Gambar banner (link)</label>
+            <div class="row"><input id="wcImg" class="grow" placeholder="https://…"><button class="btn small" id="wcImgDefault">Pakai banner Evanthe</button></div>
+          </div>
+          <div class="field"><label>Warna garis</label><div class="row"><div class="row" id="wcSw" style="gap:6px"></div><input type="color" id="wcColor" value="#f29cc4"></div></div>
+          <div class="field"><label for="wcRole">Role otomatis (opsional)</label><select id="wcRole"></select><p class="hint">Diberikan ke member baru. Role bot harus berada di atas role ini.</p></div>
+          <label style="font-weight:600"><input type="checkbox" id="wcPing"> Ping member baru (notif ke mereka)</label>
+          <label style="font-weight:600"><input type="checkbox" id="wcThumb"> Tampilkan foto profil member</label>
+          <div class="row" style="margin-top:16px">
+            <button class="btn primary" id="wcSave">Simpan</button>
+            <select id="wcTestCh" style="width:auto"></select>
+            <button class="btn" id="wcTest">Kirim tes</button>
+          </div>
+          <div class="status" id="wcStatus"></div>
+        </div>
+        <div class="sticky-col">
+          <div class="card">
+            <h2>👀 Pratinjau sambutan</h2>
+            <p class="sub">Contoh kalau member bernama <b>Sakura</b> masuk.</p>
+            <div class="dpv"><div class="msg"><div class="av" style="background-image:url(assets/logo.png)"></div><div class="grow">
+              <div><span class="nm">Evanthe</span><span class="tag">BOT</span><span class="time">Hari ini</span></div>
+              <div id="wcPvPing"></div><div id="wcPv"></div>
+            </div></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== STICKY ===== -->
+    <section data-view="sticky" hidden>
+      <div class="ph"><div><h1>📌 Foto Sticky</h1><p>Foto yang selalu pindah ke paling bawah channel setiap panel mengirim pesan. Cocok untuk poster event atau QR.</p></div></div>
+      <div class="card" style="max-width:640px">
+        <div class="field"><label for="stCh">Channel</label><select id="stCh"></select></div>
+        <p id="stickyInfo" class="hint" style="color:var(--text);margin-bottom:12px"></p>
+        <div class="field"><label for="stickyFile">Foto</label><input id="stickyFile" type="file" accept="image/png,image/jpeg,image/gif,image/webp"></div>
+        <div class="field"><label for="stickyText">Teks di atas foto (opsional)</label><input id="stickyText" maxlength="2000"></div>
+        <div class="row">
+          <button type="button" class="btn primary" id="stickySave">Simpan & pasang</button>
+          <button type="button" class="btn" id="stickyRepost">Pindah ke bawah sekarang</button>
+          <button type="button" class="btn danger" id="stickyClear">Hapus sticky</button>
+        </div>
+        <div id="stickyStatus" class="status" role="status"></div>
+      </div>
+    </section>
+
+    <!-- ===== BOT ===== -->
+    <section data-view="bot" hidden>
+      <div class="ph"><div><h1>🤖 Bot & Server</h1><p>Slash command, tiket, alamat server, dan tampilan Discord.</p></div></div>
+      <div class="two">
+        <div>
+          <div class="card">
+            <div class="row" style="justify-content:space-between"><h2>⌨️ Slash command</h2><button class="btn small primary" id="cmdSync">Daftarkan ulang</button></div>
+            <p class="sub">Member tinggal ketik <b>/</b> di Discord. Tekan "Daftarkan ulang" kalau command belum muncul.</p>
+            <div class="cmds" id="cmdList"></div>
+            <div class="status" id="cmdStatus"></div>
+          </div>
+          <div class="card">
+            <h2>🎫 Tiket & alamat server</h2>
+            <p class="sub">Dipakai tombol Buka tiket, /ticket, /ip, dan /status.</p>
+            <div class="field"><label for="bsStaff">Role staff yang bisa lihat tiket</label><select id="bsStaff"></select></div>
+            <div class="field"><label for="bsCat">Kategori tempat tiket dibuat</label><select id="bsCat"></select></div>
+            <div class="field"><label for="bsJava">Alamat Java</label><input id="bsJava" placeholder="sgp-3.zknesia.app:19156"></div>
+            <div class="field"><label for="bsBed">Alamat Bedrock (host:port)</label><input id="bsBed" placeholder="sgp-3.zknesia.app:19449"></div>
+            <div class="field"><label for="bsSite">Website</label><input id="bsSite" placeholder="https://evanthe.my.id"></div>
+            <button class="btn primary" id="bsSave">Simpan</button>
+            <div class="status" id="bsStatus"></div>
+          </div>
+        </div>
+        <div class="sticky-col">
+          <div class="card">
+            <h2>🖼️ Ikon server & foto bot</h2>
+            <p class="sub">Gambar otomatis dipotong persegi. Butuh izin Manage Server untuk ikon.</p>
+            <div class="field"><label>Ikon server</label><div class="imgpick"><img id="giPv" src="assets/logo.png" alt=""><label class="btn small" style="margin:0">Pilih<input id="giFile" type="file" accept="image/*" hidden></label><button class="btn small" id="giLogo">Pakai logo Evanthe</button><button class="btn small primary" id="giSave">Simpan</button></div></div>
+            <div class="field"><label>Foto bot Evanthe</label><div class="imgpick"><img id="baPv" src="assets/logo.png" alt=""><label class="btn small" style="margin:0">Pilih<input id="baFile" type="file" accept="image/*" hidden></label><button class="btn small" id="baLogo">Pakai logo Evanthe</button><button class="btn small primary" id="baSave">Simpan</button></div></div>
+            <div class="field"><label>Banner server</label><p class="hint" style="margin-top:0">Banner Discord butuh Boost level 2. Selama belum, banner dipakai di pesan sambutan.</p></div>
+            <div class="status" id="giStatus"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <nav class="tabbar" id="tabbar" aria-label="Menu"></nav>
+</div>
+
+<dialog id="dlg"><h2 id="dlgT" style="font-size:20px"></h2><div id="dlgB" style="margin:12px 0 16px"></div><div class="row" style="justify-content:flex-end"><button class="btn ghost" id="dlgNo">Batal</button><button class="btn primary" id="dlgYes">Ya</button></div></dialog>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
@@ -244,15 +521,93 @@ const SUPABASE_URL = "https://tuttajzciaemhoiqokcz.supabase.co";
 const SUPABASE_ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InR1dHRhanpjaWFlbWhvaXFva2N6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5MzgzMDYsImV4cCI6MjExMjUxNDMwNn0.HRAh99f6zxbB1mJJ8Ohgphz_xNuE2G3dpnxlJS8OAak";
 const FN = SUPABASE_URL + "/functions/v1/panel-send";
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON);
+const LOGIN_DOMAIN = "evanthe.my.id"; // username "fal" masuk sebagai fal@evanthe.my.id
+const SITE = "https://evanthe.my.id";
+const BANNER_URL = SITE + "/img/discord/welcome-banner.jpg";
+const LOGO_URL = SITE + "/img/discord/evanthe-logo.png";
+const MC_JAVA = "sgp-3.zknesia.app:19156";
 
-const LOGIN_DOMAIN = "evanthe.my.id"; // username "fal" masuk sebagai fal@evanthe.my.id (tidak ada email yang dikirim)
-const toEmail = (u) => { u = u.trim().toLowerCase(); return u.includes("@") ? u : `${u}@${LOGIN_DOMAIN}`; };
 const $ = (id) => document.getElementById(id);
-const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const toEmail = (u) => { u = u.trim().toLowerCase(); return u.includes("@") ? u : `${u}@${LOGIN_DOMAIN}`; };
+const hex = (n) => "#" + Number(n).toString(16).padStart(6, "0");
+const num = (h) => parseInt(h.replace("#", ""), 16);
 
-let session = null, inited = false, botReady = false;
-let roles = [], channels = [], files = [], buttons = [];
-const COLORS = ["#e8873a","#5865f2","#57f287","#ed4245","#fee75c","#eb459e","#ffffff"];
+let session = null, inited = false;
+let channels = [], roles = [], allRoles = [], guildCh = [], files = [], buttons = [], fields = [];
+let embedImgFile = null, editId = 0, botInfo = null;
+const COLORS = ["#f29cc4","#b79be0","#fff1dc","#ffd88a","#8fd694","#7ec8ff","#ff7b98","#5865f2"];
+
+/* ---------- Navigasi ---------- */
+const VIEWS = [
+  ["home","🏠","Beranda"],["send","📣","Kirim Pesan"],["history","🕘","Riwayat"],
+  ["webhooks","🪝","Webhook"],["welcome","🌸","Sambutan"],["sticky","📌","Sticky"],["bot","🤖","Bot & Server"],
+];
+$("navLinks").innerHTML = VIEWS.map(([k,i,t]) => `<a href="#${k}" data-v="${k}"><span class="ic">${i}</span>${t}</a>`).join("");
+$("tabbar").innerHTML = VIEWS.map(([k,i,t]) => `<a href="#${k}" data-v="${k}"><span>${i}</span>${t.split(" ")[0]}</a>`).join("");
+const loaded = {};
+function route() {
+  const v = (location.hash || "#home").slice(1);
+  const key = VIEWS.some((x) => x[0] === v) ? v : "home";
+  document.querySelectorAll("[data-view]").forEach((s) => s.hidden = s.dataset.view !== key);
+  document.querySelectorAll("[data-v]").forEach((a) => a.classList.toggle("on", a.dataset.v === key));
+  window.scrollTo(0, 0);
+  if (!session) return;
+  const lazy = { history: loadHistory, webhooks: loadWebhooks, welcome: loadWelcome, sticky: loadSticky, bot: loadBot };
+  if (lazy[key] && !loaded[key]) { loaded[key] = true; lazy[key](); }
+}
+window.addEventListener("hashchange", route);
+
+/* ---------- Util ---------- */
+function toast(msg, err) {
+  const t = document.createElement("div");
+  t.className = "toast" + (err ? " err" : "");
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 3500);
+}
+function setStatus(el, msg, ok, warns) {
+  el.className = "status " + (ok === undefined ? "" : ok ? "ok" : "err");
+  el.innerHTML = esc(msg) + (warns || []).map((w) => `<div class="warn">⚠️ ${esc(w)}</div>`).join("");
+}
+function confirmBox(title, body, yes = "Ya") {
+  return new Promise((res) => {
+    $("dlgT").textContent = title; $("dlgB").innerHTML = body; $("dlgYes").textContent = yes;
+    const d = $("dlg");
+    const done = (v) => { d.close(); $("dlgYes").onclick = $("dlgNo").onclick = null; res(v); };
+    $("dlgYes").onclick = () => done(true); $("dlgNo").onclick = () => done(false);
+    d.showModal();
+  });
+}
+async function busy(btn, fn) {
+  const old = btn.innerHTML; btn.disabled = true; btn.innerHTML = "⏳ Tunggu…";
+  try { return await fn(); } finally { btn.disabled = false; btn.innerHTML = old; }
+}
+// gambar -> data URI persegi (untuk ikon / avatar)
+function squareData(file, size = 512) {
+  return new Promise((res, rej) => {
+    const img = new Image();
+    img.onload = () => {
+      const s = Math.min(img.width, img.height), c = document.createElement("canvas");
+      c.width = c.height = size;
+      c.getContext("2d").drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, size, size);
+      res(c.toDataURL("image/png"));
+    };
+    img.onerror = () => rej(new Error("Gambar tidak bisa dibaca"));
+    img.crossOrigin = "anonymous";
+    img.src = typeof file === "string" ? file : URL.createObjectURL(file);
+  });
+}
+const chOpt = (c) => `<option value="${esc(c.slug)}">${esc((c.emoji || "#") + "  " + c.label)}</option>`;
+function guildChOptions(sel, filter = (c) => c.type === 0 || c.type === 5, empty) {
+  let html = empty ? `<option value="">${esc(empty)}</option>` : "";
+  let grp = null;
+  for (const c of guildCh.filter(filter)) {
+    if (c.parent !== grp) { if (grp !== null) html += "</optgroup>"; grp = c.parent; html += `<optgroup label="${esc(grp || "Tanpa kategori")}">`; }
+    html += `<option value="${c.id}"${c.id === sel ? " selected" : ""}>${esc(c.type === 4 ? "📁 " + c.name : "# " + c.name)}</option>`;
+  }
+  return html + (grp !== null ? "</optgroup>" : "");
+}
 
 /* ---------- Auth ---------- */
 async function boot() {
@@ -267,9 +622,7 @@ function setSession(s) {
   if (s) {
     $("who").textContent = s.user.email.replace("@" + LOGIN_DOMAIN, "");
     if (!inited) init();
-  } else {
-    inited = false;
-  }
+  } else { inited = false; for (const k in loaded) delete loaded[k]; }
 }
 $("loginForm").addEventListener("submit", async (e) => {
   e.preventDefault();
@@ -279,189 +632,219 @@ $("loginForm").addEventListener("submit", async (e) => {
   $("loginBtn").disabled = false;
   if (error) $("loginErr").textContent = "Username atau password salah.";
 });
-$("logout").addEventListener("click", () => sb.auth.signOut());
+$("logout").onclick = $("logout2").onclick = () => sb.auth.signOut();
 
 async function call(body, isForm) {
   const headers = { Authorization: "Bearer " + session.access_token, apikey: SUPABASE_ANON };
   if (!isForm) headers["Content-Type"] = "application/json";
   let r;
-  try {
-    r = await fetch(FN, { method: "POST", headers, body: isForm ? body : JSON.stringify(body) });
-  } catch (_) {
-    return { ok: false, error: "Tidak bisa terhubung ke server." };
-  }
+  try { r = await fetch(FN, { method: "POST", headers, body: isForm ? body : JSON.stringify(body) }); }
+  catch (_) { return { ok: false, error: "Tidak bisa terhubung ke server. Cek internet." }; }
   const j = await r.json().catch(() => ({ ok: false, error: "Respons server tidak terbaca." }));
-  if (r.status === 401) {
-    await sb.auth.signOut();
-    $("loginErr").textContent = "Akun ini belum terdaftar sebagai admin panel.";
-  }
+  if (r.status === 401) { await sb.auth.signOut(); $("loginErr").textContent = "Akun ini belum terdaftar sebagai admin panel."; }
   return j;
 }
 
 async function init() {
   inited = true;
+  route();
   const j = await call({ action: "init" });
-  if (!j.ok) return;
+  if (!j.ok) { toast(j.error || "Gagal memuat panel", true); return; }
   channels = j.channels || [];
   roles = j.roles || [];
-  botReady = !!j.botReady;
-  $("channel").innerHTML = channels.map((c) => `<option value="${esc(c.slug)}">${esc((c.emoji || "#") + " " + c.label)}</option>`).join("");
-  $("botBanner").hidden = botReady;
-  $("pin").disabled = !botReady;
-  renderButtons();
-  render();
-  loadSticky();
+  fillChannelSelects();
+  renderRoleMentions();
+  renderButtons(); renderFields(); render();
+  loadDraft();
+  loadStatus();
+  call({ action: "guild_channels" }).then((g) => { if (g.ok) { guildCh = g.channels; $("nwCh").innerHTML = guildChOptions(null); } });
+  call({ action: "roles_all" }).then((r) => { if (r.ok) allRoles = r.roles; });
+}
+function fillChannelSelects() {
+  const opts = channels.map(chOpt).join("") || '<option value="">Belum ada channel</option>';
+  $("channel").innerHTML = opts;
+  $("stCh").innerHTML = opts;
 }
 
-/* ---------- Toolbar format teks ---------- */
+/* ---------- Beranda ---------- */
+async function loadStatus() {
+  $("checks").innerHTML = '<div class="empty">Memeriksa…</div>';
+  const s = await call({ action: "status" });
+  botInfo = s;
+  if (s.guild) {
+    $("gName").textContent = s.guild.name;
+    if (s.guild.icon) { $("gIcon").src = s.guild.icon; $("giPv").src = s.guild.icon; }
+    $("stMembers").textContent = s.guild.members ?? "–";
+    $("stOnline").textContent = s.guild.online ?? "–";
+  }
+  if (s.bot?.avatar) { $("baPv").src = s.bot.avatar; $("pvAv").style.backgroundImage = `url(${s.bot.avatar})`; }
+  const p = s.perms || {};
+  const items = [
+    [s.tokenSet, "Token bot terpasang", "Isi secret DISCORD_BOT_TOKEN di Supabase > Edge Functions > Secrets."],
+    [s.inGuild, "Bot ada di server", s.error || "Undang bot Evanthe ke server lewat Developer Portal > OAuth2."],
+    [s.membersIntent, "Boleh baca daftar member", "Developer Portal > aplikasi Evanthe > Bot > nyalakan Server Members Intent. Wajib untuk sambutan otomatis."],
+    [p.manageWebhooks, "Izin Manage Webhooks", "Server Settings > Roles > Evanthe (bot) > nyalakan Manage Webhooks. Untuk menu Webhook."],
+    [p.manageGuild, "Izin Manage Server", "Nyalakan Manage Server di role bot. Untuk ganti ikon server."],
+    [p.manageMessages, "Izin Manage Messages", "Nyalakan Manage Messages di role bot. Untuk /purge dan pin."],
+    [p.manageRoles && s.topRolePosition > 5, "Posisi role bot cukup tinggi", "Server Settings > Roles: geser role Evanthe ke atas (tepat di bawah Admin) supaya bisa membagikan role."],
+  ];
+  $("checks").innerHTML = items.map(([ok, t, fix]) =>
+    `<div class="chk"><span class="i">${ok ? "✅" : "⚠️"}</span><div><b>${esc(t)}</b>${ok ? "" : `<small>${esc(fix)}</small>`}</div></div>`).join("");
+  const wh = !p.manageWebhooks;
+  $("whHelp").hidden = !wh;
+  $("whHelp").innerHTML = "<b>Bot belum punya izin Manage Webhooks.</b> Daftar webhook dan tombol buat/hapus baru jalan setelah izin itu dinyalakan di role bot. Kirim pesan tetap bisa.";
+  $("wcHelp").hidden = !!s.membersIntent;
+  $("wcHelp").innerHTML = "<b>Sambutan belum bisa jalan:</b> nyalakan <b>Server Members Intent</b> di Discord Developer Portal > aplikasi Evanthe > Bot, lalu tekan Save Changes.";
+  fetch(`https://api.mcstatus.io/v2/status/java/${MC_JAVA}`).then((r) => r.json()).then((m) => {
+    $("stMc").textContent = m.online ? `${m.players.online}/${m.players.max}` : "Offline";
+  }).catch(() => $("stMc").textContent = "?");
+  call({ action: "welcome_get" }).then((w) => { if (w.ok) $("stWelcome").textContent = w.welcome.welcome_count || "0"; });
+}
+$("recheck").onclick = () => loadStatus();
+
+/* ---------- Toolbar ---------- */
 const TOOLS = [
-  ["h1","Judul besar","H1"],["h2","Judul sedang","H2"],["h3","Judul kecil","H3"],["sm","Teks mini","Aa"],"|",
+  ["h1","Judul besar","H1"],["h2","Judul sedang","H2"],["sm","Teks mini","Aa"],"|",
   ["bold","Tebal","<b>B</b>"],["italic","Miring","<i>I</i>"],["underline","Garis bawah","<u>U</u>"],["strike","Coret","<s>S</s>"],"|",
-  ["code","Kode","&lt;/&gt;"],["spoiler","Spoiler","||"],["quote","Kutipan","&ldquo;"],["bullet","Daftar","&bull;"],["link","Tautan","Link"],
+  ["code","Kode","&lt;/&gt;"],["spoiler","Spoiler","||"],["quote","Kutipan","❝"],["bullet","Daftar","•"],["link","Tautan","🔗"],
 ];
 document.querySelectorAll(".tb").forEach((tb) => {
   tb.innerHTML = TOOLS.map((t) => t === "|" ? '<span class="sep"></span>' : `<button type="button" data-t="${t[0]}" title="${t[1]}" aria-label="${t[1]}">${t[2]}</button>`).join("");
-  tb.addEventListener("click", (e) => {
-    const b = e.target.closest("button[data-t]");
-    if (b) fmt(tb.dataset.for, b.dataset.t);
-  });
+  tb.addEventListener("click", (e) => { const b = e.target.closest("button[data-t]"); if (b) fmt(tb.dataset.for, b.dataset.t); });
 });
-
+function insertAt(id, text) {
+  const el = $(id), a = el.selectionStart ?? el.value.length;
+  el.value = el.value.slice(0, a) + text + el.value.slice(el.selectionEnd ?? a);
+  el.focus(); el.setSelectionRange(a + text.length, a + text.length);
+  el.dispatchEvent(new Event("input"));
+}
 function fmt(id, t) {
-  const el = $(id), v = el.value;
-  const a = el.selectionStart, b = el.selectionEnd, sel = v.slice(a, b);
+  const el = $(id), v = el.value, a = el.selectionStart, b = el.selectionEnd, sel = v.slice(a, b);
   const wrap = { bold: "**", italic: "*", underline: "__", strike: "~~", code: "`", spoiler: "||" };
-  const pre = { h1: "# ", h2: "## ", h3: "### ", sm: "-# ", quote: "> ", bullet: "- " };
+  const pre = { h1: "# ", h2: "## ", sm: "-# ", quote: "> ", bullet: "- " };
   let out, ns, ne;
-  if (wrap[t]) {
-    const w = wrap[t];
-    out = v.slice(0, a) + w + sel + w + v.slice(b);
-    ns = a + w.length; ne = ns + sel.length;
-  } else if (pre[t]) {
-    const ls = v.lastIndexOf("\n", a - 1) + 1;
-    let le = v.indexOf("\n", b); if (le < 0) le = v.length;
-    const p = pre[t];
-    const lines = v.slice(ls, le).split("\n");
-    const all = lines.every((l) => l.startsWith(p));
+  if (wrap[t]) { const w = wrap[t]; out = v.slice(0, a) + w + sel + w + v.slice(b); ns = a + w.length; ne = ns + sel.length; }
+  else if (pre[t]) {
+    const ls = v.lastIndexOf("\n", a - 1) + 1; let le = v.indexOf("\n", b); if (le < 0) le = v.length;
+    const p = pre[t], lines = v.slice(ls, le).split("\n"), all = lines.every((l) => l.startsWith(p));
     const block = lines.map((l) => all ? l.slice(p.length) : p + l.replace(/^(#{1,3} |-# |> |- )/, "")).join("\n");
-    out = v.slice(0, ls) + block + v.slice(le);
-    ns = ls; ne = ls + block.length;
-  } else if (t === "link") {
-    const txt = sel || "teks";
-    out = v.slice(0, a) + `[${txt}](https://)` + v.slice(b);
-    ns = a + txt.length + 3; ne = ns + 8;
-  } else return;
-  el.value = out;
-  el.focus();
-  el.setSelectionRange(ns, ne);
-  render();
+    out = v.slice(0, ls) + block + v.slice(le); ns = ls; ne = ls + block.length;
+  } else if (t === "link") { const txt = sel || "teks"; out = v.slice(0, a) + `[${txt}](https://)` + v.slice(b); ns = a + txt.length + 3; ne = ns + 8; }
+  else return;
+  el.value = out; el.focus(); el.setSelectionRange(ns, ne); el.dispatchEvent(new Event("input"));
 }
 
-/* ---------- Warna embed ---------- */
-$("swatches").innerHTML = COLORS.map((c) => `<button type="button" class="sw" style="background:${c}" data-c="${c}" aria-label="Warna ${c}"></button>`).join("");
-$("swatches").addEventListener("click", (e) => {
-  const b = e.target.closest("[data-c]");
-  if (b) setColor(b.dataset.c);
+/* ---------- Template ---------- */
+const TPL = {
+  "📢 Pengumuman": { title: "📢 Announcement", desc: "Hey everyone! 🌸\n\nWrite the news here.\n\n-# Evanthe Team", color: "#f29cc4", content: "" },
+  "🎉 Event": { title: "🎉 Event: Sakura Night", desc: "**When:** Saturday, 8 PM (WIB)\n**Where:** /warp event\n**Prize:** 🎁 Rex & rare skins\n\nSee you there! ✨", color: "#b79be0", content: "" },
+  "🛠️ Maintenance": { title: "🛠️ Server maintenance", desc: "The server will restart for an update.\n\n**Start:** 20:00 WIB\n**Duration:** about 15 minutes\n\nThanks for waiting! 🌙", color: "#ffd88a", content: "" },
+  "🎁 Kode redeem": { title: "🎁 New redeem code!", desc: "Use this code in-game:\n```/redeem CODE```\n**Reward:** …\n**Expires:** …", color: "#8fd694", content: "" },
+  "✨ Update": { title: "✨ What's new", desc: "- New feature one\n- Bug fixes\n- Balance changes\n\nFull notes in the changelog.", color: "#7ec8ff", content: "" },
+};
+$("tpls").innerHTML = Object.keys(TPL).map((k) => `<button type="button" data-tpl="${esc(k)}">${esc(k)}</button>`).join("");
+$("tpls").addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-tpl]"); if (!b) return;
+  if (($("etitle").value || $("edesc").value) && !(await confirmBox("Pakai template?", "Judul dan isi yang sekarang akan diganti.", "Ganti"))) return;
+  const t = TPL[b.dataset.tpl];
+  $("etitle").value = t.title; $("edesc").value = t.desc; setColor(t.color); render();
 });
-function setColor(c) {
-  $("colorHex").value = c;
-  $("colorPick").value = c;
-  render();
+
+/* ---------- Warna ---------- */
+function swatches(box, onPick) {
+  box.innerHTML = COLORS.map((c) => `<button type="button" class="sw" style="background:${c}" data-c="${c}" aria-label="Warna ${c}"></button>`).join("");
+  box.addEventListener("click", (e) => { const b = e.target.closest("[data-c]"); if (b) onPick(b.dataset.c); });
 }
+let color = "#f29cc4";
+function setColor(c) { color = c; $("colorPick").value = c; render(); }
+swatches($("swatches"), setColor);
 $("colorPick").addEventListener("input", (e) => setColor(e.target.value));
-$("colorHex").addEventListener("input", (e) => {
-  const v = e.target.value.trim();
-  if (/^#[0-9a-fA-F]{6}$/.test(v)) { $("colorPick").value = v; }
-  render();
-});
-const curColor = () => /^#[0-9a-fA-F]{6}$/.test($("colorHex").value.trim()) ? $("colorHex").value.trim() : "#e8873a";
 
-/* ---------- Lampiran ---------- */
-$("fileIn").addEventListener("change", (e) => {
-  for (const f of e.target.files) if (f.size > 0) files.push(f);
-  e.target.value = "";
-  renderFiles();
+/* ---------- Gambar embed & lampiran ---------- */
+$("eimgUp").addEventListener("change", (e) => {
+  const f = e.target.files[0]; e.target.value = "";
+  if (!f) return;
+  embedImgFile = f; $("eimgUrl").value = ""; renderEimg(); render();
 });
+function renderEimg() {
+  $("eimgChip").innerHTML = embedImgFile ? `<span class="chip">🖼️ ${esc(embedImgFile.name)} <button type="button" id="eimgRm" aria-label="Hapus">✕</button></span>` : "";
+  if (embedImgFile) $("eimgRm").onclick = () => { embedImgFile = null; renderEimg(); render(); };
+}
+$("eimgUrl").addEventListener("input", () => { if ($("eimgUrl").value) { embedImgFile = null; renderEimg(); } });
+$("fileIn").addEventListener("change", (e) => { for (const f of e.target.files) if (f.size > 0) files.push(f); e.target.value = ""; renderFiles(); });
 function renderFiles() {
-  $("fileList").innerHTML = files.map((f, i) => `<div class="chip"><span>${esc(f.name)} (${(f.size / 1024).toFixed(0)} KB)</span><button type="button" class="x" data-rm="${i}" aria-label="Hapus lampiran">✕</button></div>`).join("");
-  const keep = $("eimgFile").value;
-  $("eimgFile").innerHTML = '<option value="">Atau pilih dari lampiran</option>' +
-    files.map((f, i) => f.type.startsWith("image/") ? `<option value="${i}">${esc(f.name)}</option>` : "").join("");
-  $("eimgFile").value = files[keep] ? keep : "";
+  $("fileList").innerHTML = files.map((f, i) => `<span class="chip">${esc(f.name)} (${(f.size / 1024).toFixed(0)} KB)<button type="button" data-rm="${i}" aria-label="Hapus">✕</button></span>`).join("");
   render();
 }
-$("fileList").addEventListener("click", (e) => {
-  const b = e.target.closest("[data-rm]");
-  if (!b) return;
-  const i = Number(b.dataset.rm);
-  const used = $("eimgFile").value;
-  files.splice(i, 1);
-  if (used !== "" && Number(used) >= i) $("eimgFile").value = "";
-  renderFiles();
-});
+$("fileList").addEventListener("click", (e) => { const b = e.target.closest("[data-rm]"); if (b) { files.splice(Number(b.dataset.rm), 1); renderFiles(); } });
+
+/* ---------- Mention role ---------- */
+function renderRoleMentions() {
+  $("roleMentions").innerHTML = '<button type="button" data-m="@everyone">@everyone</button><button type="button" data-m="@here">@here</button>' +
+    roles.filter((r) => /ping/i.test(r.name)).map((r) => `<button type="button" data-m="<@&${r.id}>">@${esc(r.name)}</button>`).join("");
+}
+$("roleMentions").addEventListener("click", (e) => { const b = e.target.closest("[data-m]"); if (b) { insertAt("content", b.dataset.m + " "); $("mentions").checked = true; } });
 
 /* ---------- Tombol ---------- */
-$("btnAdd").addEventListener("click", () => {
-  if (buttons.length >= 25) return;
-  buttons.push({ kind: "link", label: "", url: "", roleId: "", style: 2 });
-  renderButtons(); render();
-});
+$("btnAdd").onclick = () => { if (buttons.length < 25) { buttons.push({ kind: "link", label: "", url: "", roleId: "", style: 2, emoji: "" }); renderButtons(); render(); } };
 function renderButtons() {
   $("btnList").innerHTML = buttons.map((b, i) => {
-    const kindSel = `<select data-i="${i}" data-f="kind" aria-label="Jenis tombol">
-      <option value="link"${b.kind === "link" ? " selected" : ""}>Link</option>
-      <option value="role"${b.kind === "role" ? " selected" : ""}>Ambil role</option>
-      <option value="ticket"${b.kind === "ticket" ? " selected" : ""}>Open ticket</option></select>`;
+    const kind = `<select data-i="${i}" data-f="kind" aria-label="Jenis tombol">
+      <option value="link"${b.kind === "link" ? " selected" : ""}>🔗 Buka link</option>
+      <option value="role"${b.kind === "role" ? " selected" : ""}>🎭 Ambil role</option>
+      <option value="ticket"${b.kind === "ticket" ? " selected" : ""}>🎫 Buka tiket</option></select>`;
     let extra = "";
-    if (b.kind === "link") extra = `<input data-i="${i}" data-f="url" placeholder="https://..." value="${esc(b.url)}" aria-label="URL tombol">`;
-    if (b.kind === "role") {
-      extra = roles.length
-        ? `<select data-i="${i}" data-f="roleId" aria-label="Role"><option value="">Pilih role</option>${roles.map((r) => `<option value="${r.id}"${b.roleId === r.id ? " selected" : ""}>${esc(r.name)}</option>`).join("")}</select>`
-        : `<input data-i="${i}" data-f="roleId" placeholder="ID role" value="${esc(b.roleId)}" aria-label="ID role">`;
-    }
-    const dots = b.kind === "link" ? "" :
-      `<div class="dots"><span class="hint" style="margin:0">Warna</span>${[1,2,3,4].map((s) => `<button type="button" class="dot s${s}${b.style === s ? " on" : ""}" data-i="${i}" data-style="${s}" aria-label="Warna tombol ${s}"></button>`).join("")}</div>`;
-    return `<div class="bcard"><div class="row">${kindSel}<input data-i="${i}" data-f="label" placeholder="Teks tombol" value="${esc(b.label)}" maxlength="80" aria-label="Teks tombol"><button type="button" class="x" data-del="${i}" aria-label="Hapus tombol">✕</button></div>${extra}${dots}</div>`;
+    if (b.kind === "link") extra = `<input data-i="${i}" data-f="url" placeholder="https://…" value="${esc(b.url)}" aria-label="URL" style="margin-top:8px">`;
+    if (b.kind === "role") extra = `<select data-i="${i}" data-f="roleId" aria-label="Role" style="margin-top:8px"><option value="">Pilih role…</option>${roles.map((r) => `<option value="${r.id}"${b.roleId === r.id ? " selected" : ""}>${esc(r.name)}</option>`).join("")}</select>`;
+    const dots = b.kind === "link" ? "" : `<div class="row" style="margin-top:8px;gap:6px"><small style="color:var(--muted)">Warna:</small>${[1,2,3,4].map((s) => `<button type="button" class="dot s${s}${b.style === s ? " on" : ""}" data-i="${i}" data-style="${s}" aria-label="Warna ${s}"></button>`).join("")}</div>`;
+    return `<div class="bcard"><div class="row">${kind}<input data-i="${i}" data-f="emoji" placeholder="🌸" value="${esc(b.emoji)}" maxlength="8" style="max-width:64px" aria-label="Emoji"><input data-i="${i}" data-f="label" placeholder="Teks tombol" value="${esc(b.label)}" maxlength="80" aria-label="Teks"><button type="button" class="x" data-del="${i}" aria-label="Hapus">✕</button></div>${extra}${dots}</div>`;
   }).join("");
 }
 $("btnList").addEventListener("input", (e) => {
-  const t = e.target, i = t.dataset.i, f = t.dataset.f;
-  if (i === undefined || !f) return;
+  const t = e.target, i = t.dataset.i, f = t.dataset.f; if (i === undefined || !f) return;
   buttons[i][f] = t.value;
-  if (f === "kind") {
-    buttons[i].style = t.value === "ticket" ? 3 : 2;
-    renderButtons();
-  }
+  if (f === "kind") { buttons[i].style = t.value === "ticket" ? 3 : 2; renderButtons(); }
   render();
 });
 $("btnList").addEventListener("click", (e) => {
-  const d = e.target.closest("[data-del]");
-  if (d) { buttons.splice(Number(d.dataset.del), 1); renderButtons(); render(); return; }
-  const s = e.target.closest("[data-style]");
-  if (s) { buttons[Number(s.dataset.i)].style = Number(s.dataset.style); renderButtons(); render(); }
+  const d = e.target.closest("[data-del]"); if (d) { buttons.splice(Number(d.dataset.del), 1); renderButtons(); render(); return; }
+  const s = e.target.closest("[data-style]"); if (s) { buttons[Number(s.dataset.i)].style = Number(s.dataset.style); renderButtons(); render(); }
 });
+
+/* ---------- Fields ---------- */
+$("fieldAdd").onclick = () => { if (fields.length < 25) { fields.push({ name: "", value: "", inline: true }); renderFields(); } };
+function renderFields() {
+  $("fieldList").innerHTML = fields.map((f, i) => `<div class="bcard"><div class="row"><input data-fi="${i}" data-f="name" placeholder="Judul kolom" value="${esc(f.name)}" maxlength="256"><button type="button" class="x" data-fdel="${i}" aria-label="Hapus">✕</button></div>
+    <textarea data-fi="${i}" data-f="value" placeholder="Isi kolom" style="min-height:60px;margin-top:8px" maxlength="1024">${esc(f.value)}</textarea>
+    <label style="font-weight:600;margin:6px 0 0"><input type="checkbox" data-fi="${i}" data-f="inline"${f.inline ? " checked" : ""}> Sejajar (berdampingan)</label></div>`).join("");
+  render();
+}
+$("fieldList").addEventListener("input", (e) => { const t = e.target, i = t.dataset.fi; if (i === undefined) return; fields[i][t.dataset.f] = t.type === "checkbox" ? t.checked : t.value; render(); });
+$("fieldList").addEventListener("click", (e) => { const d = e.target.closest("[data-fdel]"); if (d) { fields.splice(Number(d.dataset.fdel), 1); renderFields(); } });
 
 /* ---------- Pratinjau ---------- */
 function inline(t) {
-  return t
-    .replace(/`([^`]+)`/g, "<code>$1</code>")
-    .replace(/\*\*(.+?)\*\*/g, "<b>$1</b>")
-    .replace(/__(.+?)__/g, "<u>$1</u>")
-    .replace(/\*(.+?)\*/g, "<i>$1</i>")
-    .replace(/~~(.+?)~~/g, "<s>$1</s>")
+  return t.replace(/`([^`]+)`/g, "<code>$1</code>")
+    .replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/__(.+?)__/g, "<u>$1</u>")
+    .replace(/\*(.+?)\*/g, "<i>$1</i>").replace(/~~(.+?)~~/g, "<s>$1</s>")
     .replace(/\|\|(.+?)\|\|/g, '<span class="spoiler">$1</span>')
     .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>')
-    .replace(/&lt;@&amp;(\d+)&gt;/g, (_m, id) => `<span class="mention">@${esc((roles.find((r) => r.id === id) || {}).name || "role")}</span>`)
+    .replace(/&lt;@&amp;(\d+)&gt;/g, (_m, id) => `<span class="mention">@${esc((allRoles.concat(roles).find((r) => r.id === id) || {}).name || "role")}</span>`)
+    .replace(/&lt;#(\d+)&gt;/g, (_m, id) => `<span class="mention">#${esc((guildCh.find((c) => c.id === id) || {}).name || "channel")}</span>`)
+    .replace(/&lt;@(\d+)&gt;/g, '<span class="mention">@member</span>')
     .replace(/@(everyone|here)/g, '<span class="mention">@$1</span>');
 }
 function md(src) {
   if (!src) return "";
+  let inCode = false;
   return esc(src).split("\n").map((l) => {
+    if (l.startsWith("```")) { inCode = !inCode; return ""; }
+    if (inCode) return `<div><code>${l}</code></div>`;
     let m;
     if ((m = l.match(/^### (.*)$/))) return `<div class="h3">${inline(m[1])}</div>`;
     if ((m = l.match(/^## (.*)$/))) return `<div class="h2">${inline(m[1])}</div>`;
     if ((m = l.match(/^# (.*)$/))) return `<div class="h1">${inline(m[1])}</div>`;
-    if ((m = l.match(/^-# (.*)$/))) return `<div class="sm">${inline(m[1])}</div>`;
+    if ((m = l.match(/^-# (.*)$/))) return `<div class="smt">${inline(m[1])}</div>`;
     if ((m = l.match(/^&gt; (.*)$/))) return `<div class="q">${inline(m[1])}</div>`;
     if ((m = l.match(/^[-*] (.*)$/))) return `<div>&bull; ${inline(m[1])}</div>`;
     return l === "" ? "<br>" : `<div>${inline(l)}</div>`;
@@ -470,126 +853,337 @@ function md(src) {
 const objUrls = new Map();
 const fileUrl = (f) => { if (!objUrls.has(f)) objUrls.set(f, URL.createObjectURL(f)); return objUrls.get(f); };
 const BTN_COLORS = { 1: "#5865f2", 2: "#4e5058", 3: "#248046", 4: "#da373c" };
-
+const isHttp = (s) => /^https?:\/\/\S+$/.test(s.trim());
+function embedHtml(e) {
+  if (!e.title && !e.desc && !e.img && !e.fields?.length && !e.foot && !e.author) return "";
+  const fl = (e.fields || []).filter((f) => f.name && f.value);
+  return `<div class="pv-embed"><div class="pv-bar" style="background:${e.color}"></div><div class="pv-ebody">
+    ${e.thumb ? `<img class="th" src="${esc(e.thumb)}" alt="">` : ""}
+    ${e.author ? `<div class="pv-author">${esc(e.author)}</div>` : ""}
+    ${e.title ? `<div class="pv-etitle">${inline(esc(e.title))}</div>` : ""}
+    <div>${md(e.desc)}</div>
+    ${fl.length ? `<div class="pv-fields">${fl.map((f) => `<div class="f${f.inline ? " in" : ""}"><b>${inline(esc(f.name))}</b>${md(f.value)}</div>`).join("")}</div>` : ""}
+    ${e.img ? `<img class="big" src="${esc(e.img)}" alt="">` : ""}
+    ${e.foot || e.time ? `<div class="pv-foot">${esc(e.foot || "")}${e.foot && e.time ? " • " : ""}${e.time ? "Hari ini" : ""}</div>` : ""}</div></div>`;
+}
 function render() {
   const c = $("content").value;
   $("pvContent").innerHTML = md(c);
-
-  const usedIdx = $("eimgFile").value;
-  let embedHtml = "";
-  if ($("embedOn").checked) {
-    const t = $("etitle").value, d = $("edesc").value, foot = $("efoot").value;
-    let img = "";
-    if (usedIdx !== "" && files[usedIdx]) img = fileUrl(files[usedIdx]);
-    else if (/^https?:\/\//.test($("eimgUrl").value.trim())) img = $("eimgUrl").value.trim();
-    const th = /^https?:\/\//.test($("ethumb").value.trim()) ? $("ethumb").value.trim() : "";
-    embedHtml = `<div class="pv-embed"><div class="pv-bar" style="background:${curColor()}"></div><div class="pv-ebody">
-      ${t ? `<div class="pv-etitle">${esc(t)}</div>` : ""}
-      <div>${md(d)}</div>
-      ${th ? `<img src="${esc(th)}" alt="" style="max-width:80px;float:right">` : ""}
-      ${img ? `<img src="${esc(img)}" alt="">` : ""}
-      ${foot ? `<div class="pv-foot">${esc(foot)}</div>` : ""}</div></div>`;
-  }
-  $("pvEmbed").innerHTML = embedHtml;
-  $("embedBox").hidden = !$("embedOn").checked;
-
-  $("pvAtt").innerHTML = files.map((f, i) => {
-    if (String(i) === usedIdx && $("embedOn").checked) return "";
-    return f.type.startsWith("image/") ? `<div class="pv-att"><img src="${fileUrl(f)}" alt="${esc(f.name)}"></div>` : `<div class="pv-file">${esc(f.name)}</div>`;
-  }).join("");
-
-  $("pvBtns").innerHTML = buttons.filter((b) => b.label.trim()).map((b) => {
-    const bg = b.kind === "link" ? BTN_COLORS[2] : BTN_COLORS[b.style] || BTN_COLORS[2];
-    return `<span class="pv-btn" style="background:${bg}">${esc(b.label)}${b.kind === "link" ? " ↗" : ""}</span>`;
-  }).join("");
-
-  if (!c && !embedHtml && !files.length && !buttons.length) {
-    $("pvContent").innerHTML = '<span class="ph">Pratinjau pesan muncul di sini.</span>';
-  }
+  const img = embedImgFile ? fileUrl(embedImgFile) : isHttp($("eimgUrl").value) ? $("eimgUrl").value.trim() : "";
+  $("pvEmbed").innerHTML = embedHtml({
+    title: $("etitle").value, desc: $("edesc").value, color, img, fields,
+    thumb: isHttp($("ethumb").value) ? $("ethumb").value.trim() : "", foot: $("efoot").value, author: $("eauthor").value, time: $("etime").checked,
+  });
+  $("pvAtt").innerHTML = files.map((f) => f.type.startsWith("image/") ? `<div class="pv-att"><img src="${fileUrl(f)}" alt=""></div>` : `<div class="pv-file">📄 ${esc(f.name)}</div>`).join("");
+  $("pvBtns").innerHTML = buttons.filter((b) => b.label.trim()).map((b) => `<span class="pv-btn" style="background:${b.kind === "link" ? BTN_COLORS[2] : BTN_COLORS[b.style] || BTN_COLORS[2]}">${esc(b.emoji ? b.emoji + " " : "")}${esc(b.label)}${b.kind === "link" ? " ↗" : ""}</span>`).join("");
+  const interactive = buttons.some((b) => b.kind !== "link" && b.label.trim());
+  $("pvName").textContent = !interactive && $("wname").value.trim() ? $("wname").value.trim() : "Evanthe";
+  $("pvTag").textContent = interactive ? "BOT" : "APP";
+  if (!interactive && isHttp($("wavatar").value)) $("pvAv").style.backgroundImage = `url(${$("wavatar").value.trim()})`;
+  else $("pvAv").style.backgroundImage = `url(${botInfo?.bot?.avatar || "assets/logo.png"})`;
+  if (!c && !$("pvEmbed").innerHTML && !files.length && !buttons.length) $("pvContent").innerHTML = '<span class="pv-ph">Pratinjau pesan muncul di sini.</span>';
+  saveDraftSoon();
 }
-["content","etitle","edesc","efoot","eimgUrl","eimgFile","ethumb"].forEach((id) => $(id).addEventListener("input", render));
-$("embedOn").addEventListener("change", render);
+["content","etitle","edesc","efoot","eimgUrl","ethumb","eauthor","eurl","wname","wavatar"].forEach((id) => $(id).addEventListener("input", render));
+$("etime").addEventListener("change", render);
 
-/* ---------- Kirim ---------- */
-function setStatus(el, msg, cls, warns) {
-  el.className = cls || "";
-  el.innerHTML = esc(msg) + (warns || []).map((w) => `<div class="warn">${esc(w)}</div>`).join("");
+/* ---------- Draf ---------- */
+let draftT = null;
+function collect() {
+  return { content: $("content").value, title: $("etitle").value, desc: $("edesc").value, color, img: $("eimgUrl").value, thumb: $("ethumb").value,
+    foot: $("efoot").value, author: $("eauthor").value, url: $("eurl").value, time: $("etime").checked, buttons, fields, wname: $("wname").value, wavatar: $("wavatar").value };
+}
+function apply(d) {
+  $("content").value = d.content || ""; $("etitle").value = d.title || ""; $("edesc").value = d.desc || "";
+  color = d.color || "#f29cc4"; $("colorPick").value = color; $("eimgUrl").value = d.img || ""; $("ethumb").value = d.thumb || "";
+  $("efoot").value = d.foot || ""; $("eauthor").value = d.author || ""; $("eurl").value = d.url || ""; $("etime").checked = !!d.time;
+  buttons = d.buttons || []; fields = d.fields || []; $("wname").value = d.wname || ""; $("wavatar").value = d.wavatar || "";
+  renderButtons(); renderFields(); render();
+}
+function saveDraftSoon() { if (editId) return; clearTimeout(draftT); draftT = setTimeout(() => localStorage.setItem("evDraft", JSON.stringify(collect())), 600); }
+function loadDraft() { try { const d = JSON.parse(localStorage.getItem("evDraft") || "null"); if (d) apply(d); } catch (_) {} }
+$("saveDraft").onclick = () => { localStorage.setItem("evDraft", JSON.stringify(collect())); toast("Draf disimpan di browser ini 💾"); };
+
+/* ---------- Kirim / Edit ---------- */
+function payloadOf() {
+  const d = collect();
+  const embed = (d.title || d.desc || embedImgFile || isHttp(d.img) || fields.length || d.foot || d.author) ? {
+    title: d.title, description: d.desc, color: num(color), footer: d.foot, author: d.author, url: d.url, timestamp: d.time,
+    image: embedImgFile ? { file: 0 } : { url: d.img.trim() }, thumbnail: { url: d.thumb.trim() },
+    fields: fields.map((f) => ({ name: f.name, value: f.value, inline: f.inline })),
+  } : null;
+  return { content: d.content, embed, buttons, username: d.wname, avatar_url: d.wavatar.trim() };
 }
 $("sendBtn").addEventListener("click", async () => {
   const st = $("status");
-  const payload = {
-    content: $("content").value,
-    buttons: buttons.filter((b) => b.label.trim()),
-  };
-  if ($("embedOn").checked) {
-    const img = $("eimgFile").value !== "" ? { file: Number($("eimgFile").value) } : { url: $("eimgUrl").value.trim() };
-    payload.embed = {
-      title: $("etitle").value, description: $("edesc").value, footer: $("efoot").value,
-      color: parseInt(curColor().slice(1), 16), image: img, thumbnail: { url: $("ethumb").value.trim() },
-    };
-  }
+  const slug = $("channel").value;
+  if (!slug) return setStatus(st, "Pilih channel dulu.", false);
+  const payload = payloadOf();
+  if (!payload.content && !payload.embed && !files.length) return setStatus(st, "Pesannya masih kosong.", false);
+  const ch = channels.find((c) => c.slug === slug);
+  if (!editId && !(await confirmBox("Kirim pesan?", `Pesan akan dikirim ke <b>${esc((ch?.emoji || "#") + " " + (ch?.label || slug))}</b>${$("mentions").checked ? " dan <b>akan nge-ping</b> orang" : ""}.`, "Kirim"))) return;
   const fd = new FormData();
-  fd.append("channel", $("channel").value);
+  fd.append("channel", slug);
   fd.append("payload", JSON.stringify(payload));
   fd.append("mentions", $("mentions").checked ? "1" : "0");
   fd.append("pin", $("pin").checked ? "1" : "0");
-  files.forEach((f) => fd.append("files", f, f.name));
+  if (editId) fd.append("edit", String(editId));
+  const all = embedImgFile ? [embedImgFile, ...files] : files;
+  if (!editId) all.forEach((f) => fd.append("files", f));
+  await busy($("sendBtn"), async () => {
+    const j = await call(fd, true);
+    if (j.ok) {
+      setStatus(st, j.edited ? "✅ Pesan berhasil diubah." : "✅ Terkirim!", true, j.warnings);
+      if (j.link) st.innerHTML += ` <a href="${esc(j.link)}" target="_blank" rel="noopener">Lihat di Discord ↗</a>`;
+      loaded.history = false;
+      if (j.edited) exitEdit();
+    } else setStatus(st, "Gagal: " + (j.error || "tidak diketahui"), false);
+  });
+});
+$("resetBtn").onclick = async () => {
+  if (!(await confirmBox("Kosongkan form?", "Semua isi pesan, tombol, dan lampiran akan dihapus.", "Kosongkan"))) return;
+  apply({}); files = []; embedImgFile = null; renderFiles(); renderEimg(); $("status").textContent = ""; localStorage.removeItem("evDraft");
+};
+function exitEdit() { editId = 0; $("editBar").hidden = true; $("channel").disabled = false; $("sendBtn").innerHTML = "🚀 Kirim sekarang"; }
+$("cancelEdit").onclick = () => { exitEdit(); loadDraft(); };
 
-  $("sendBtn").disabled = true;
-  setStatus(st, "Mengirim...", "");
-  const j = await call(fd, true);
-  $("sendBtn").disabled = false;
-  if (j.ok) {
-    const via = j.mode === "bot" ? "lewat bot" : "lewat webhook";
-    setStatus(st, `Terkirim ke #${$("channel").value} ${via}.`, "ok", j.warnings);
-    loadSticky();
-  } else {
-    setStatus(st, j.error || "Gagal mengirim.", "bad");
+/* ---------- Riwayat ---------- */
+let histItems = [];
+async function loadHistory() {
+  $("histList").innerHTML = '<div class="empty">Memuat…</div>';
+  const j = await call({ action: "history" });
+  if (!j.ok) return $("histList").innerHTML = `<div class="empty">${esc(j.error)}</div>`;
+  histItems = j.items;
+  if (!histItems.length) return $("histList").innerHTML = '<div class="empty">Belum ada pesan yang dikirim dari panel.</div>';
+  $("histList").innerHTML = histItems.map((m) => {
+    const ch = channels.find((c) => c.slug === m.slug);
+    const when = new Date(m.created_at).toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" });
+    return `<div class="item"><div class="t"><b>${esc(m.preview)}</b><small>${esc((ch?.emoji || "#") + " " + (ch?.label || m.slug))} • ${esc(when)} • oleh ${esc(m.created_by || "-")} • ${m.mode === "bot" ? "bot" : "webhook"}</small></div>
+      <div class="acts"><button class="btn small" data-edit="${m.id}">✏️ Edit</button><button class="btn small danger" data-hdel="${m.id}">Hapus</button></div></div>`;
+  }).join("");
+}
+$("histReload").onclick = loadHistory;
+$("histList").addEventListener("click", async (e) => {
+  const ed = e.target.closest("[data-edit]");
+  if (ed) {
+    const m = histItems.find((x) => x.id === Number(ed.dataset.edit));
+    if (!m?.payload) return toast("Isi pesan lama tidak tersimpan, tidak bisa diedit.", true);
+    const p = m.payload, em = p.embed || {};
+    apply({ content: p.content, title: em.title, desc: em.description, color: em.color != null ? hex(em.color) : "#f29cc4", foot: em.footer, author: em.author, url: em.url, time: em.timestamp,
+      fields: em.fields || [], buttons: p.buttons || [], wname: p.username, wavatar: p.avatar_url });
+    files = []; embedImgFile = null; renderFiles(); renderEimg();
+    editId = m.id; $("channel").value = m.slug; $("channel").disabled = true;
+    $("editBar").hidden = false; $("sendBtn").innerHTML = "💾 Simpan perubahan";
+    location.hash = "#send";
+    toast("Gambar lama tetap. Ubah teks lalu tekan Simpan perubahan.");
+    return;
+  }
+  const del = e.target.closest("[data-hdel]");
+  if (del && await confirmBox("Hapus pesan ini?", "Pesan akan dihapus dari Discord juga. Tidak bisa dibatalkan.", "Hapus")) {
+    await busy(del, async () => { const j = await call({ action: "msg_delete", id: Number(del.dataset.hdel) }); j.ok ? (toast("Pesan dihapus 🗑️"), loadHistory()) : toast(j.error, true); });
   }
 });
-$("resetBtn").addEventListener("click", () => {
-  ["content","etitle","edesc","efoot","eimgUrl","ethumb"].forEach((id) => ($(id).value = ""));
-  $("embedOn").checked = false; $("pin").checked = false; $("mentions").checked = false;
-  files = []; buttons = [];
-  setColor("#e8873a");
-  renderFiles(); renderButtons(); render();
-  setStatus($("status"), "", "");
+
+/* ---------- Webhook ---------- */
+let hooks = [];
+async function loadWebhooks() {
+  $("whReg").innerHTML = $("whOther").innerHTML = '<div class="empty">Memuat…</div>';
+  const [j, i] = await Promise.all([call({ action: "wh_list" }), call({ action: "init" })]);
+  if (i.ok) { channels = i.channels; fillChannelSelects(); }
+  if (!j.ok) {
+    // tanpa izin Manage Webhooks: tetap tampilkan yang terdaftar
+    hooks = [];
+    $("whReg").innerHTML = channels.map((c) => regItem({ registered: c, name: "Evanthe", channel_id: c.channel_id })).join("") || '<div class="empty">Belum ada.</div>';
+    $("whOther").innerHTML = `<div class="empty">${esc(j.error)}</div>`;
+    return;
+  }
+  hooks = j.webhooks;
+  const reg = hooks.filter((h) => h.registered).sort((a, b) => a.registered.sort - b.registered.sort);
+  const other = hooks.filter((h) => !h.registered);
+  $("whReg").innerHTML = reg.map(regItem).join("") || '<div class="empty">Belum ada webhook di panel.</div>';
+  $("whOther").innerHTML = other.map((h) => `<div class="item"><img class="av" src="${esc(h.avatar || "assets/logo.png")}" alt=""><div class="t"><b>${esc(h.name)}</b><small># ${esc(chName(h.channel_id))}${h.creator ? " • dibuat " + esc(h.creator) : ""}</small></div>
+    <div class="acts"><button class="btn small" data-reg="${h.id}">Pakai di panel</button><button class="btn small" data-whedit="${h.id}">Ubah</button><button class="btn small danger" data-whdel="${h.id}">Hapus</button></div></div>`).join("") || '<div class="empty">Tidak ada webhook lain.</div>';
+}
+const chName = (id) => (guildCh.find((c) => c.id === id) || {}).name || "channel";
+function regItem(h) {
+  const r = h.registered;
+  return `<div class="item"><img class="av" src="${esc(h.avatar || "assets/logo.png")}" alt=""><div class="t"><b>${esc((r.emoji || "#") + " " + r.label)}</b><small>Nama: ${esc(h.name)} • # ${esc(chName(h.channel_id))}</small></div>
+    <div class="acts"><input type="number" value="${r.sort ?? 0}" data-sort="${esc(r.slug)}" style="width:64px" aria-label="Urutan" title="Urutan di daftar">
+    <button class="btn small" data-whtest="${esc(r.slug)}">Tes</button>${h.id ? `<button class="btn small" data-whedit="${h.id}">Ubah</button>` : ""}
+    <button class="btn small" data-unreg="${esc(r.slug)}">Lepas</button>${h.id ? `<button class="btn small danger" data-whdel="${h.id}">Hapus</button>` : ""}</div></div>`;
+}
+$("whReload").onclick = loadWebhooks;
+document.querySelector('[data-view="webhooks"]').addEventListener("change", async (e) => {
+  const s = e.target.closest("[data-sort]"); if (!s) return;
+  const j = await call({ action: "ch_update", slug: s.dataset.sort, sort: Number(s.value) });
+  j.ok ? toast("Urutan disimpan") : toast(j.error, true);
+});
+document.querySelector('[data-view="webhooks"]').addEventListener("click", async (e) => {
+  const t = e.target.closest("button"); if (!t) return;
+  if (t.dataset.whtest) return busy(t, async () => { const j = await call({ action: "wh_test", slug: t.dataset.whtest }); j.ok ? toast("✅ Webhook aktif (pesan tes dihapus otomatis)") : toast(j.error, true); });
+  if (t.dataset.unreg) {
+    if (!(await confirmBox("Lepas dari panel?", "Webhook tetap ada di Discord, hanya hilang dari daftar channel panel.", "Lepas"))) return;
+    const j = await call({ action: "wh_unregister", slug: t.dataset.unreg }); j.ok ? (toast("Dilepas"), loadWebhooks()) : toast(j.error, true);
+  }
+  if (t.dataset.reg) {
+    const h = hooks.find((x) => x.id === t.dataset.reg);
+    const label = prompt("Nama di panel (contoh: announcements)", chName(h?.channel_id).replace(/^[^a-z0-9]+/i, "")); if (label === null) return;
+    const emoji = prompt("Emoji (opsional)", "💬") ?? "";
+    const j = await call({ action: "wh_register", id: t.dataset.reg, label, emoji }); j.ok ? (toast("Sudah dipakai di panel"), loadWebhooks()) : toast(j.error, true);
+  }
+  if (t.dataset.whdel) {
+    if (!(await confirmBox("Hapus webhook?", "Webhook dihapus permanen dari Discord. Pesan lama tetap ada, tapi tidak bisa diedit lagi dari panel.", "Hapus"))) return;
+    const j = await call({ action: "wh_delete", id: t.dataset.whdel }); j.ok ? (toast("Webhook dihapus"), loadWebhooks()) : toast(j.error, true);
+  }
+  if (t.dataset.whedit) editHook(t.dataset.whedit);
+});
+async function editHook(id) {
+  const h = hooks.find((x) => x.id === id); if (!h) return toast("Butuh izin Manage Webhooks", true);
+  $("dlgT").textContent = "Ubah webhook";
+  $("dlgB").innerHTML = `<div class="field"><label>Nama</label><input id="ewName" value="${esc(h.name)}" maxlength="80"></div>
+    <div class="field"><label>Pindah ke channel</label><select id="ewCh">${guildChOptions(h.channel_id)}</select></div>
+    <div class="field"><label>Foto</label><div class="imgpick"><img id="ewPv" src="${esc(h.avatar || "assets/logo.png")}" alt=""><label class="btn small" style="margin:0">Ganti<input id="ewAv" type="file" accept="image/*" hidden></label><button type="button" class="btn small" id="ewLogo">Logo Evanthe</button></div></div>`;
+  let av = undefined;
+  $("ewAv").onchange = async (e) => { av = await squareData(e.target.files[0], 256); $("ewPv").src = av; };
+  $("ewLogo").onclick = async () => { av = await squareData("assets/logo.png", 256); $("ewPv").src = av; };
+  $("dlgYes").textContent = "Simpan";
+  const d = $("dlg"); d.showModal();
+  $("dlgNo").onclick = () => d.close();
+  $("dlgYes").onclick = async () => {
+    const body = { action: "wh_edit", id, name: $("ewName").value };
+    if (av) body.avatar = av;
+    if ($("ewCh").value !== h.channel_id) body.channel_id = $("ewCh").value;
+    const j = await call(body); d.close();
+    j.ok ? (toast("Webhook diperbarui ✨"), loadWebhooks()) : toast(j.error, true);
+  };
+}
+let nwAv = null, bkAv = null;
+$("nwAv").onchange = async (e) => { nwAv = await squareData(e.target.files[0], 256); $("nwAvPv").src = nwAv; };
+$("bkAv").onchange = async (e) => { bkAv = await squareData(e.target.files[0], 256); $("bkAvPv").src = bkAv; };
+$("bkUseLogo").onclick = async () => { bkAv = await squareData("assets/logo.png", 256); $("bkAvPv").src = bkAv; };
+$("nwBtn").onclick = () => busy($("nwBtn"), async () => {
+  if (!$("nwCh").value) return setStatus($("nwStatus"), "Pilih channel dulu.", false);
+  const j = await call({ action: "wh_create", channel_id: $("nwCh").value, name: $("nwName").value, label: $("nwLabel").value, emoji: $("nwEmoji").value, avatar: nwAv || await squareData("assets/logo.png", 256) });
+  if (j.ok) { setStatus($("nwStatus"), "✅ Webhook dibuat dan siap dipakai di Kirim Pesan.", true); loadWebhooks(); }
+  else setStatus($("nwStatus"), "Gagal: " + j.error, false);
+});
+$("bkBtn").onclick = async () => {
+  if (!bkAv && !$("bkName").value.trim()) return setStatus($("bkStatus"), "Pilih foto atau isi nama dulu.", false);
+  if (!(await confirmBox("Terapkan ke semua?", `Semua webhook di panel (${channels.length}) akan diganti.`, "Terapkan"))) return;
+  busy($("bkBtn"), async () => {
+    const j = await call({ action: "wh_bulk", avatar: bkAv, name: $("bkName").value, keepNames: !$("bkName").value.trim() });
+    j.ok ? setStatus($("bkStatus"), `✅ ${j.done} webhook diperbarui.`, true) : setStatus($("bkStatus"), "Gagal: " + j.error, false);
+    loadWebhooks();
+  });
+};
+
+/* ---------- Sambutan ---------- */
+let wcColor = "#f29cc4";
+const VARS = [["{name}","nama member"],["{user}","ping member"],["{server}","nama server"],["{count}","nomor member"],["{username}","username"]];
+$("wcVars").innerHTML = VARS.map(([v, t]) => `<button type="button" data-var="${v}" title="${t}">${v}</button>`).join("") +
+  ' <button type="button" data-var="<#1580859000977621086>">#rules</button><button type="button" data-var="<#1580860031966904330>">#how-to-join</button><button type="button" data-var="<#1580860690649063424>">#general-chat</button>';
+$("wcVars").addEventListener("click", (e) => { const b = e.target.closest("[data-var]"); if (b) insertAt("wcText", b.dataset.var); });
+swatches($("wcSw"), (c) => { wcColor = c; $("wcColor").value = c; wcRender(); });
+$("wcColor").addEventListener("input", (e) => { wcColor = e.target.value; wcRender(); });
+$("wcImgDefault").onclick = () => { $("wcImg").value = BANNER_URL; wcRender(); };
+["wcTitle","wcText","wcImg"].forEach((id) => $(id).addEventListener("input", wcRender));
+["wcPing","wcThumb"].forEach((id) => $(id).addEventListener("change", wcRender));
+function wcFill(t) {
+  return t.replaceAll("{name}", "Sakura").replaceAll("{username}", "sakura").replaceAll("{user}", "<@1>").replaceAll("{server}", $("gName").textContent || "Evanthe").replaceAll("{count}", "42");
+}
+function wcRender() {
+  $("wcPvPing").innerHTML = $("wcPing").checked ? '<span class="mention">@Sakura</span>' : "";
+  $("wcPv").innerHTML = embedHtml({ title: wcFill($("wcTitle").value), desc: wcFill($("wcText").value), color: wcColor,
+    img: isHttp($("wcImg").value) ? $("wcImg").value.trim() : "", thumb: $("wcThumb").checked ? "https://cdn.discordapp.com/embed/avatars/2.png" : "", foot: "Evanthe • Member #42", time: true });
+}
+async function loadWelcome() {
+  if (!guildCh.length) { const g = await call({ action: "guild_channels" }); if (g.ok) guildCh = g.channels; }
+  if (!allRoles.length) { const r = await call({ action: "roles_all" }); if (r.ok) allRoles = r.roles; }
+  const j = await call({ action: "welcome_get" });
+  if (!j.ok) return setStatus($("wcStatus"), j.error, false);
+  const w = j.welcome;
+  $("wcOn").checked = w.welcome_enabled === "1";
+  $("wcCh").innerHTML = guildChOptions(w.welcome_channel_id, undefined, "Pilih channel…");
+  $("wcTestCh").innerHTML = guildChOptions(w.welcome_channel_id);
+  $("wcTitle").value = w.welcome_title || ""; $("wcText").value = w.welcome_text || ""; $("wcImg").value = w.welcome_image_url || "";
+  wcColor = hex(w.welcome_color || 0xf29cc4); $("wcColor").value = wcColor;
+  $("wcRole").innerHTML = '<option value="">Tidak ada</option>' + roles.map((r) => `<option value="${r.id}"${r.id === w.welcome_role_id ? " selected" : ""}>${esc(r.name)}</option>`).join("");
+  $("wcPing").checked = w.welcome_ping === "1"; $("wcThumb").checked = w.welcome_thumb !== "0";
+  if (w.welcome_error) setStatus($("wcStatus"), "Error terakhir: " + w.welcome_error, false);
+  wcRender();
+}
+$("wcSave").onclick = () => busy($("wcSave"), async () => {
+  const j = await call({ action: "welcome_set", welcome: { enabled: $("wcOn").checked, channel_id: $("wcCh").value, title: $("wcTitle").value, text: $("wcText").value,
+    image_url: $("wcImg").value.trim(), color: num(wcColor), role_id: $("wcRole").value, ping: $("wcPing").checked, thumb: $("wcThumb").checked } });
+  j.ok ? setStatus($("wcStatus"), $("wcOn").checked ? "✅ Tersimpan. Sambutan otomatis aktif." : "✅ Tersimpan (sambutan dimatikan).", true) : setStatus($("wcStatus"), "Gagal: " + j.error, false);
+});
+$("wcTest").onclick = () => busy($("wcTest"), async () => {
+  await call({ action: "welcome_set", welcome: { enabled: $("wcOn").checked, channel_id: $("wcCh").value, title: $("wcTitle").value, text: $("wcText").value,
+    image_url: $("wcImg").value.trim(), color: num(wcColor), role_id: $("wcRole").value, ping: $("wcPing").checked, thumb: $("wcThumb").checked } });
+  const j = await call({ action: "welcome_test", channel_id: $("wcTestCh").value });
+  j.ok ? setStatus($("wcStatus"), "✅ Pesan tes terkirim (tanpa ping). Cek channelnya di Discord.", true) : setStatus($("wcStatus"), "Gagal: " + j.error, false);
 });
 
 /* ---------- Sticky ---------- */
 async function loadSticky() {
-  const j = await call({ action: "sticky_get", channel: $("channel").value });
-  if (!j.ok) return;
+  const slug = $("stCh").value; if (!slug) return;
+  $("stickyInfo").textContent = "Memuat…";
+  const j = await call({ action: "sticky_get", channel: slug });
   const s = j.sticky;
-  $("stickyInfo").textContent = s ? `Sticky aktif: ${s.file_name.replace(/^\d+_/, "")}` : "Belum ada foto sticky di channel ini.";
-  $("stickyText").value = s ? s.content || "" : "";
-  setStatus($("stickyStatus"), "", "");
+  $("stickyInfo").textContent = s ? `Aktif: ${s.file_name}${s.content ? " — \"" + s.content + "\"" : ""}` : "Belum ada sticky di channel ini.";
+  $("stickyText").value = s?.content || "";
 }
-$("channel").addEventListener("change", loadSticky);
-$("stickySave").addEventListener("click", async () => {
+$("stCh").addEventListener("change", loadSticky);
+$("stickySave").onclick = () => busy($("stickySave"), async () => {
   const fd = new FormData();
-  fd.append("action", "sticky_set");
-  fd.append("channel", $("channel").value);
-  fd.append("content", $("stickyText").value);
-  const f = $("stickyFile").files[0];
-  if (f) fd.append("file", f, f.name);
-  setStatus($("stickyStatus"), "Memasang sticky...", "");
+  fd.append("action", "sticky_set"); fd.append("channel", $("stCh").value); fd.append("content", $("stickyText").value);
+  const f = $("stickyFile").files[0]; if (f) fd.append("file", f);
   const j = await call(fd, true);
-  if (j.ok) { setStatus($("stickyStatus"), "Sticky terpasang di paling bawah.", "ok"); $("stickyFile").value = ""; loadSticky(); }
-  else setStatus($("stickyStatus"), j.error || "Gagal memasang sticky.", "bad");
+  j.ok ? (setStatus($("stickyStatus"), "✅ Sticky terpasang.", true), loadSticky()) : setStatus($("stickyStatus"), "Gagal: " + j.error, false);
 });
-$("stickyRepost").addEventListener("click", async () => {
-  setStatus($("stickyStatus"), "Memindahkan...", "");
-  const j = await call({ action: "sticky_repost", channel: $("channel").value });
-  setStatus($("stickyStatus"), j.ok ? "Sticky dipindah ke paling bawah." : j.error || "Gagal.", j.ok ? "ok" : "bad");
+$("stickyRepost").onclick = () => busy($("stickyRepost"), async () => { const j = await call({ action: "sticky_repost", channel: $("stCh").value }); setStatus($("stickyStatus"), j.ok ? "✅ Sudah di paling bawah." : "Gagal: " + j.error, j.ok); });
+$("stickyClear").onclick = async () => {
+  if (!(await confirmBox("Hapus sticky?", "Foto sticky di channel ini dihapus.", "Hapus"))) return;
+  const j = await call({ action: "sticky_clear", channel: $("stCh").value });
+  setStatus($("stickyStatus"), j.ok ? "Sticky dihapus." : "Gagal: " + j.error, j.ok); loadSticky();
+};
+
+/* ---------- Bot & server ---------- */
+const CMDS = [["/ip","Alamat server Java & Bedrock"],["/status","Server online? siapa yang main"],["/links","Website, top up, tutorial"],["/rules","Ringkasan aturan"],
+  ["/topup","Cara top up"],["/codes","Kode redeem yang masih aktif"],["/order","Cek status order EV-XXXXXX"],["/ticket","Buka tiket ke staff"],["/roles","Pilih role"],["/help","Daftar command"],
+  ["/say","Staff: kirim pesan sebagai bot"],["/purge","Staff: hapus banyak pesan"],["/slowmode","Staff: atur slowmode"],["/welcome-test","Staff: lihat contoh sambutan"]];
+$("cmdList").innerHTML = CMDS.map(([c, d]) => `<div><code>${c}</code><small>${d}</small></div>`).join("");
+$("cmdSync").onclick = () => busy($("cmdSync"), async () => { const j = await call({ action: "commands_sync" }); setStatus($("cmdStatus"), j.ok ? `✅ ${j.count} command terdaftar di server.` : "Gagal: " + j.error, j.ok); });
+async function loadBot() {
+  if (!guildCh.length) { const g = await call({ action: "guild_channels" }); if (g.ok) guildCh = g.channels; }
+  if (!allRoles.length) { const r = await call({ action: "roles_all" }); if (r.ok) allRoles = r.roles; }
+  const j = await call({ action: "bot_settings_get" });
+  const s = j.settings || {};
+  $("bsStaff").innerHTML = '<option value="">Pilih role…</option>' + allRoles.map((r) => `<option value="${r.id}"${r.id === s.staff_role_id ? " selected" : ""}>${esc(r.name)}</option>`).join("");
+  $("bsCat").innerHTML = '<option value="">Tanpa kategori</option>' + guildCh.filter((c) => c.type === 4).map((c) => `<option value="${c.id}"${c.id === s.ticket_category_id ? " selected" : ""}>📁 ${esc(c.name)}</option>`).join("");
+  $("bsJava").value = s.server_java || ""; $("bsBed").value = s.server_bedrock || ""; $("bsSite").value = s.site_url || "";
+}
+$("bsSave").onclick = () => busy($("bsSave"), async () => {
+  const j = await call({ action: "bot_settings_set", settings: { staff_role_id: $("bsStaff").value, ticket_category_id: $("bsCat").value, server_java: $("bsJava").value, server_bedrock: $("bsBed").value, site_url: $("bsSite").value } });
+  setStatus($("bsStatus"), j.ok ? "✅ Tersimpan." : "Gagal: " + j.error, j.ok);
 });
-$("stickyClear").addEventListener("click", async () => {
-  if (!confirm("Hapus foto sticky di channel ini?")) return;
-  const j = await call({ action: "sticky_clear", channel: $("channel").value });
-  setStatus($("stickyStatus"), j.ok ? "Sticky dihapus." : j.error || "Gagal.", j.ok ? "ok" : "bad");
-  loadSticky();
+let gi = null, ba = null;
+$("giFile").onchange = async (e) => { gi = await squareData(e.target.files[0], 512); $("giPv").src = gi; };
+$("baFile").onchange = async (e) => { ba = await squareData(e.target.files[0], 512); $("baPv").src = ba; };
+$("giLogo").onclick = async () => { gi = await squareData("assets/logo.png", 512); $("giPv").src = gi; };
+$("baLogo").onclick = async () => { ba = await squareData("assets/logo.png", 512); $("baPv").src = ba; };
+$("giSave").onclick = () => busy($("giSave"), async () => {
+  if (!gi) return setStatus($("giStatus"), "Pilih gambar ikon dulu.", false);
+  const j = await call({ action: "guild_profile", icon: gi });
+  setStatus($("giStatus"), j.ok ? "✅ Ikon server diganti." : "Gagal: " + j.error, j.ok); if (j.ok) loadStatus();
+});
+$("baSave").onclick = () => busy($("baSave"), async () => {
+  if (!ba) return setStatus($("giStatus"), "Pilih foto bot dulu.", false);
+  const j = await call({ action: "bot_profile", avatar: ba });
+  setStatus($("giStatus"), j.ok ? "✅ Foto bot diganti." : "Gagal: " + j.error, j.ok); if (j.ok) loadStatus();
 });
 
+route();
 boot();
 </script>
 </body>
