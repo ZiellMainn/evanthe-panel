@@ -632,17 +632,45 @@ $("loginForm").addEventListener("submit", async (e) => {
   $("loginBtn").disabled = false;
   if (error) $("loginErr").textContent = "Username atau password salah.";
 });
-$("logout").onclick = $("logout2").onclick = () => sb.auth.signOut();
+$("logout").onclick = $("logout2").onclick = () => sb.auth.signOut({ scope: "local" });
 
-async function call(body, isForm) {
-  const headers = { Authorization: "Bearer " + session.access_token, apikey: SUPABASE_ANON };
+async function call(body, isForm, retried) {
+  // token selalu diambil baru (otomatis di-refresh oleh supabase-js)
+  const { data: sd } = await sb.auth.getSession();
+  const tok = sd.session?.access_token || session?.access_token;
+  const headers = { Authorization: "Bearer " + tok, apikey: SUPABASE_ANON };
   if (!isForm) headers["Content-Type"] = "application/json";
   let r;
   try { r = await fetch(FN, { method: "POST", headers, body: isForm ? body : JSON.stringify(body) }); }
   catch (_) { return { ok: false, error: "Tidak bisa terhubung ke server. Cek internet." }; }
+  if (r.status === 401 && !retried) {
+    const { error } = await sb.auth.refreshSession();
+    if (!error) return call(body, isForm, true);
+  }
   const j = await r.json().catch(() => ({ ok: false, error: "Respons server tidak terbaca." }));
-  if (r.status === 401) { await sb.auth.signOut(); $("loginErr").textContent = "Akun ini belum terdaftar sebagai admin panel."; }
+  if (r.status === 401) {
+    await sb.auth.signOut({ scope: "local" });
+    $("loginErr").textContent = "Sesi kamu habis atau sudah keluar di perangkat lain. Silakan masuk lagi.";
+    return { ok: false, error: "Sesi habis, silakan masuk lagi" };
+  }
   return j;
+}
+// Foto besar dikecilkan dulu supaya upload cepat (GIF dibiarkan)
+function shrinkImage(file, max = 1920, limit = 1.5e6) {
+  if (!file || file.type === "image/gif" || file.size <= limit) return Promise.resolve(file);
+  return new Promise((res) => {
+    const img = new Image();
+    img.onload = () => {
+      const k = Math.min(1, max / Math.max(img.width, img.height));
+      const c = document.createElement("canvas");
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      c.toBlob((b) => res(b && b.size < file.size ? new File([b], file.name.replace(/\.\w+$/, "") + ".jpg", { type: "image/jpeg" }) : file), "image/jpeg", 0.9);
+      URL.revokeObjectURL(img.src);
+    };
+    img.onerror = () => res(file);
+    img.src = URL.createObjectURL(file);
+  });
 }
 
 async function init() {
@@ -1137,7 +1165,7 @@ $("stCh").addEventListener("change", loadSticky);
 $("stickySave").onclick = () => busy($("stickySave"), async () => {
   const fd = new FormData();
   fd.append("action", "sticky_set"); fd.append("channel", $("stCh").value); fd.append("content", $("stickyText").value);
-  const f = $("stickyFile").files[0]; if (f) fd.append("file", f);
+  const f = await shrinkImage($("stickyFile").files[0]); if (f) fd.append("file", f);
   const j = await call(fd, true);
   j.ok ? (setStatus($("stickyStatus"), "✅ Sticky terpasang.", true), loadSticky()) : setStatus($("stickyStatus"), "Gagal: " + j.error, false);
 });
