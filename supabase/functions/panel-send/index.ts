@@ -1203,6 +1203,16 @@ async function handleJson(req: Request, j: any, admin: string) {
       }
       return reply(req, { ok: true, id: r.id });
     }
+    case "role_edit": {
+      if (!isId(j.role_id)) return reply(req, { ok: false, error: "Role tidak valid" }, 400);
+      const body: any = {};
+      if (Number.isInteger(j.color)) body.color = j.color;
+      if (typeof j.name === "string" && j.name.trim()) body.name = j.name.trim().slice(0, 100);
+      if (typeof j.hoist === "boolean") body.hoist = j.hoist;
+      if (typeof j.mentionable === "boolean") body.mentionable = j.mentionable;
+      await dc("PATCH", `/guilds/${gid}/roles/${j.role_id}`, body, `Panel: ${admin}`);
+      return reply(req, { ok: true });
+    }
     case "role_give_all": {
       if (!isId(j.role_id)) return reply(req, { ok: false, error: "Role tidak valid" }, 400);
       const members = await listMembers(gid);
