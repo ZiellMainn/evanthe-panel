@@ -118,7 +118,7 @@ input[type=color]{padding:2px;height:40px;width:52px;flex:0 0 52px}
 <section id="login">
   <form class="card" id="loginForm">
     <div class="brand"><div class="logo">E</div><h1>Evanthe Panel</h1></div>
-    <div class="field"><label for="email">Email</label><input id="email" type="email" autocomplete="username" required></div>
+    <div class="field"><label for="email">Username</label><input id="email" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required></div>
     <div class="field"><label for="pass">Password</label><input id="pass" type="password" autocomplete="current-password" required></div>
     <button class="primary" style="width:100%" id="loginBtn">Masuk</button>
     <p class="err" id="loginErr" role="alert"></p>
@@ -245,6 +245,8 @@ const SUPABASE_ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFz
 const FN = SUPABASE_URL + "/functions/v1/panel-send";
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON);
 
+const LOGIN_DOMAIN = "evanthe.my.id"; // username "fal" masuk sebagai fal@evanthe.my.id (tidak ada email yang dikirim)
+const toEmail = (u) => { u = u.trim().toLowerCase(); return u.includes("@") ? u : `${u}@${LOGIN_DOMAIN}`; };
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
@@ -263,7 +265,7 @@ function setSession(s) {
   $("login").hidden = !!s;
   $("app").hidden = !s;
   if (s) {
-    $("who").textContent = s.user.email;
+    $("who").textContent = s.user.email.replace("@" + LOGIN_DOMAIN, "");
     if (!inited) init();
   } else {
     inited = false;
@@ -273,9 +275,9 @@ $("loginForm").addEventListener("submit", async (e) => {
   e.preventDefault();
   $("loginErr").textContent = "";
   $("loginBtn").disabled = true;
-  const { error } = await sb.auth.signInWithPassword({ email: $("email").value.trim(), password: $("pass").value });
+  const { error } = await sb.auth.signInWithPassword({ email: toEmail($("email").value), password: $("pass").value });
   $("loginBtn").disabled = false;
-  if (error) $("loginErr").textContent = "Email atau password salah.";
+  if (error) $("loginErr").textContent = "Username atau password salah.";
 });
 $("logout").addEventListener("click", () => sb.auth.signOut());
 
