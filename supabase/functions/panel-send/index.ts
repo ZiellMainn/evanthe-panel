@@ -315,6 +315,64 @@ async function repostSticky(ch: any): Promise<string | null> {
   return null;
 }
 
+// ---------- Sticky otomatis ----------
+// Dipanggil cron tiap menit (lewat welcome_tick). Untuk tiap sticky aktif, lihat pesan
+// paling baru di channel. Kalau itu bukan sticky, sticky dipindah ke bawah.
+// - Pesan dari bot/webhook panel sendiri yang masih baru (< 30 detik) dilewati,
+//   karena panel sudah memindah sticky sendiri setelah mengirim.
+// - Sticky yang baru dipasang/dipindah (< 30 detik) tidak disentuh dulu (cooldown).
+// - Maksimal STICKY_MAX_PER_TICK sticky dipindah per putaran supaya aman dari rate limit.
+const STICKY_COOLDOWN_MS = 30_000;
+const STICKY_MAX_PER_TICK = 10;
+
+async function stickyTick() {
+  const { data: rows } = await sb.from("discord_sticky").select("*").eq("enabled", true);
+  if (!rows?.length) return { sticky_moved: 0 };
+  const { data: chans } = await sb
+    .from("discord_channels")
+    .select("*")
+    .in("slug", rows.map((r: any) => r.slug));
+  const bySlug = new Map<string, any>((chans ?? []).map((c: any) => [c.slug, c]));
+  let me: any = null;
+  try {
+    me = await botUser();
+  } catch (_) { /* tetap jalan, cek bot dilewati */ }
+  let moved = 0;
+  const errors: string[] = [];
+  for (const st of rows) {
+    if (moved >= STICKY_MAX_PER_TICK) break;
+    const ch = bySlug.get(st.slug);
+    if (!ch) continue;
+    if (st.updated_at && Date.now() - Date.parse(st.updated_at) < STICKY_COOLDOWN_MS) continue;
+    const cid = await channelIdOf(ch);
+    if (!cid) continue;
+    let last: any = null;
+    try {
+      const list: any = await dc("GET", `/channels/${cid}/messages?limit=1`);
+      last = Array.isArray(list) ? list[0] ?? null : null;
+    } catch (e) {
+      const why = e instanceof DcError && e.status === 403
+        ? "bot belum boleh melihat channel ini (butuh izin View Channel dan Read Message History)"
+        : friendly(e);
+      errors.push(`#${ch.label ?? ch.slug}: ${why}`);
+      continue;
+    }
+    if (last && st.message_id && last.id === st.message_id) continue; // sticky sudah paling bawah
+    if (last) {
+      const own = (me && last.author?.id === me.id) ||
+        (last.webhook_id && ch.webhook_url && last.webhook_id === webhookIdOf(ch.webhook_url));
+      const fresh = Date.now() - Date.parse(last.timestamp) < STICKY_COOLDOWN_MS;
+      if (own && fresh) continue; // panel sedang mengirim, biar panel yang memindah sticky
+    }
+    const w = await repostSticky(ch);
+    if (w) errors.push(`#${ch.label ?? ch.slug}: ${w}`);
+    else moved++;
+  }
+  await putSetting("sticky_auto_error", errors.length ? errors.slice(0, 5).join(" | ").slice(0, 1000) : null);
+  await putSetting("sticky_auto_last", new Date().toISOString());
+  return errors.length ? { sticky_moved: moved, sticky_errors: errors } : { sticky_moved: moved };
+}
+
 function previewOf(p: any) {
   return (str(p?.embed?.title, 120) || str(p?.content, 120) || str(p?.embed?.description, 120) ||
     "(lampiran)").replace(/\s+/g, " ");
@@ -1037,8 +1095,16 @@ async function handleJson(req: Request, j: any, admin: string) {
         .select("enabled,content,file_name,updated_at")
         .eq("slug", String(j.channel ?? ""))
         .maybeSingle();
-      return reply(req, { ok: true, sticky: data ?? null });
+      const auto = await settings(["sticky_auto_error", "sticky_auto_last"]);
+      return reply(req, {
+        ok: true,
+        sticky: data ?? null,
+        auto_error: auto.sticky_auto_error ?? null,
+        auto_last: auto.sticky_auto_last ?? null,
+      });
     }
+    case "sticky_tick":
+      return reply(req, { ok: true, ...(await stickyTick()) });
     case "sticky_repost": {
       const ch = await getChannel(String(j.channel ?? ""));
       if (!ch) return reply(req, { ok: false, error: "Channel tidak ditemukan" }, 404);
@@ -1091,9 +1157,10 @@ async function handleJson(req: Request, j: any, admin: string) {
       return reply(req, { ok: true });
     }
     case "welcome_tick": {
-      const w = await welcomeTick();
+      const w = await welcomeTick().catch((e) => ({ welcome_error: friendly(e) }));
       const f = await forumTick().catch((e) => ({ forum_error: friendly(e) }));
-      return reply(req, { ok: true, ...w, ...f });
+      const st = await stickyTick().catch((e) => ({ sticky_error: friendly(e) }));
+      return reply(req, { ok: true, ...w, ...f, ...st });
     }
 
     // ----- Profil server & bot -----

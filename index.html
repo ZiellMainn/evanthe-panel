@@ -262,7 +262,7 @@ dialog::backdrop{background:#0009}
             <a href="#history"><span>🕘</span>Edit pesan lama<small>Ubah atau hapus kiriman</small></a>
             <a href="#welcome"><span>🌸</span>Sambutan member<small>Atur pesan welcome</small></a>
             <a href="#webhooks"><span>🪝</span>Kelola webhook<small>Buat, ganti nama & avatar</small></a>
-            <a href="#sticky"><span>📌</span>Foto sticky<small>Selalu di bawah channel</small></a>
+            <a href="#sticky"><span>📌</span>Foto sticky<small>Otomatis di bawah channel</small></a>
             <a href="#bot"><span>🤖</span>Bot & server<small>Slash command, tiket, ikon</small></a>
           </div>
         </div>
@@ -459,7 +459,7 @@ dialog::backdrop{background:#0009}
 
     <!-- ===== STICKY ===== -->
     <section data-view="sticky" hidden>
-      <div class="ph"><div><h1>📌 Foto Sticky</h1><p>Foto yang selalu pindah ke paling bawah channel setiap panel mengirim pesan. Cocok untuk poster event atau QR.</p></div></div>
+      <div class="ph"><div><h1>📌 Foto Sticky</h1><p>Foto yang selalu ada di paling bawah channel. Setiap ada pesan baru (dari siapa pun), sticky pindah ke bawah sendiri dalam kurang lebih 1 menit. Cocok untuk poster event atau QR.</p></div></div>
       <div class="card" style="max-width:640px">
         <div class="field"><label for="stCh">Channel</label><select id="stCh"></select></div>
         <p id="stickyInfo" class="hint" style="color:var(--text);margin-bottom:12px"></p>
@@ -1158,7 +1158,8 @@ async function loadSticky() {
   $("stickyInfo").textContent = "Memuat…";
   const j = await call({ action: "sticky_get", channel: slug });
   const s = j.sticky;
-  $("stickyInfo").textContent = s ? `Aktif: ${s.file_name}${s.content ? " — \"" + s.content + "\"" : ""}` : "Belum ada sticky di channel ini.";
+  $("stickyInfo").textContent = (s ? `Aktif: ${s.file_name}${s.content ? " — \"" + s.content + "\"" : ""}` : "Belum ada sticky di channel ini.")
+    + (s && j.auto_error ? ` ⚠️ Pindah otomatis bermasalah: ${j.auto_error}` : "");
   $("stickyText").value = s?.content || "";
 }
 $("stCh").addEventListener("change", loadSticky);
