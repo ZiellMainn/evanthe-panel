@@ -365,10 +365,11 @@ function periodStart(period: string): string | null {
   return new Date(w.getTime() - back * 864e5).toISOString().slice(0, 10);
 }
 
-async function topPlaytime(since: string | null) {
+// withHidden: true hanya untuk cek pribadi (balasan ephemeral), leaderboard publik tetap menyembunyikan
+async function topPlaytime(since: string | null, withHidden = false) {
   const { data, error } = await sb.rpc("playtime_top", { p_since: since, p_limit: 100 });
   if (error) throw error;
-  return ((data ?? []) as { name: string | null; ticks: number }[]).filter((r) => !hidden(r.name));
+  return ((data ?? []) as { name: string | null; ticks: number }[]).filter((r) => r.name && (withHidden || !hidden(r.name)));
 }
 
 async function cmdPlaytime(i: any) {
@@ -383,22 +384,23 @@ async function cmdPlaytime(i: any) {
     const updated = last?.[0]?.updated_at ? `<t:${Math.floor(new Date(last[0].updated_at).getTime() / 1000)}:R>` : "";
 
     if (player) {
-      if (hidden(player)) return { content: `I couldn't find **${player.slice(0, 32)}** on Evanthe.` };
-      const [all, week, month] = await Promise.all([topPlaytime(null), topPlaytime(periodStart("week")), topPlaytime(periodStart("month"))]);
-      const idx = all.findIndex((r) => r.name!.toLowerCase() === player.toLowerCase());
-      if (idx < 0) return { content: `I couldn't find **${player.slice(0, 32)}** on Evanthe. Check the in-game name.` };
-      const name = all[idx].name!;
+      const [all, week, month] = await Promise.all([topPlaytime(null, true), topPlaytime(periodStart("week"), true), topPlaytime(periodStart("month"), true)]);
+      const found = all.find((r) => r.name!.toLowerCase() === player.toLowerCase());
+      if (!found) return { content: `I couldn't find **${player.slice(0, 32)}** on Evanthe. Check the in-game name.` };
+      const name = found.name!;
+      const ranked = hidden(name) ? all : all.filter((r) => !hidden(r.name));
+      const idx = ranked.findIndex((r) => r.name === name);
       const of = (list: typeof all) => list.find((r) => r.name === name)?.ticks ?? 0;
       return {
         embeds: [{
           title: `⏱️ ${name}'s playtime`,
           color: LAVENDER,
           fields: [
-            { name: "All time", value: `${fmtTicks(all[idx].ticks)} (#${idx + 1})`, inline: true },
+            { name: "All time", value: `${fmtTicks(found.ticks)} (#${idx + 1})`, inline: true },
             { name: "This month", value: fmtTicks(of(month)), inline: true },
             { name: "This week", value: fmtTicks(of(week)), inline: true },
           ],
-          footer: { text: "Evanthe • updates every 10 minutes" },
+          footer: { text: "Evanthe • only you can see this • updates every 10 minutes" },
         }],
       };
     }
@@ -421,7 +423,7 @@ async function cmdPlaytime(i: any) {
         footer: { text: "Evanthe • /playtime player:<name> to check yourself" },
       }],
     };
-  }, false);
+  }, !!player);
 }
 
 async function cmdSay(i: any) {
