@@ -674,6 +674,81 @@ async function forumTick() {
   return { forum: n };
 }
 
+// ---------- Waktu main Minecraft (dari file stats server lewat API Pterodactyl) ----------
+// Dipanggil cron tiap 10 menit: {"action":"playtime_tick"}. Hanya file stats yang berubah yang dibaca ulang.
+
+function mcPanel(path: string) {
+  const key = Deno.env.get("PANEL_KEY");
+  if (!key) throw new Error("PANEL_KEY belum diisi di Supabase");
+  const base = (Deno.env.get("PANEL_URL") || "https://panel.zknesia.my.id").replace(/\/$/, "");
+  const sid = Deno.env.get("PANEL_SERVER") || "e3df5790";
+  return fetch(`${base}/api/client/servers/${sid}${path}`, {
+    headers: { Authorization: `Bearer ${key}`, Accept: "application/json" },
+    signal: AbortSignal.timeout(15000),
+  });
+}
+
+const STATS_DIRS = ["/world/players/stats", "/world/stats"];
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+function wibDay(d = new Date()): string {
+  return new Date(d.getTime() + 7 * 3600e3).toISOString().slice(0, 10);
+}
+
+async function playtimeTick() {
+  let dir = "";
+  let files: { uuid: string; mtime: string }[] = [];
+  for (const d of STATS_DIRS) {
+    const r = await mcPanel("/files/list?directory=" + encodeURIComponent(d));
+    if (!r.ok) continue;
+    const j = await r.json();
+    files = (j.data ?? [])
+      .map((x: any) => x.attributes)
+      .filter((a: any) => a?.is_file && /\.json$/i.test(a.name) && UUID_RE.test(a.name.slice(0, -5)))
+      .map((a: any) => ({ uuid: a.name.slice(0, -5).toLowerCase(), mtime: String(a.modified_at ?? "") }));
+    dir = d;
+    break;
+  }
+  if (!dir) throw new Error("Folder stats tidak ditemukan di server");
+
+  const names = new Map<string, string>();
+  try {
+    const r = await mcPanel("/files/contents?file=" + encodeURIComponent("/usercache.json"));
+    if (r.ok) for (const u of JSON.parse(await r.text())) if (u?.uuid && u?.name) names.set(String(u.uuid).toLowerCase(), String(u.name));
+  } catch (_) { /* nama lama tetap dipakai */ }
+
+  const { data: known } = await sb.from("playtime_players").select("uuid,name,file_mtime");
+  const prev = new Map<string, any>((known ?? []).map((k: any) => [k.uuid, k]));
+  const todo = files.filter((f) => prev.get(f.uuid)?.file_mtime !== f.mtime || (names.get(f.uuid) && names.get(f.uuid) !== prev.get(f.uuid)?.name));
+
+  const day = wibDay();
+  const players: any[] = [];
+  const daily: any[] = [];
+  let failed = 0;
+  for (let k = 0; k < todo.length; k += 5) {
+    await Promise.all(todo.slice(k, k + 5).map(async (f) => {
+      try {
+        const r = await mcPanel("/files/contents?file=" + encodeURIComponent(`${dir}/${f.uuid}.json`));
+        if (!r.ok) { failed++; return; }
+        const s = JSON.parse(await r.text());
+        const c = s?.stats?.["minecraft:custom"] ?? {};
+        const ticks = Math.max(0, Math.floor(Number(c["minecraft:play_time"] ?? c["minecraft:play_one_minute"] ?? 0)) || 0);
+        const old = prev.get(f.uuid);
+        const row: any = { uuid: f.uuid, name: names.get(f.uuid) ?? old?.name ?? null, ticks, file_mtime: f.mtime, updated_at: new Date().toISOString() };
+        if (!old) { row.base_ticks = ticks; row.first_seen = day; }
+        players.push(row);
+        daily.push({ uuid: f.uuid, day, ticks });
+      } catch (_) { failed++; }
+    }));
+  }
+  // pemain baru dan lama ditulis terpisah supaya base_ticks/first_seen pemain lama tidak tertimpa
+  const fresh = players.filter((p) => "base_ticks" in p), old = players.filter((p) => !("base_ticks" in p));
+  if (fresh.length) { const { error } = await sb.from("playtime_players").upsert(fresh); if (error) throw error; }
+  if (old.length) { const { error } = await sb.from("playtime_players").upsert(old); if (error) throw error; }
+  if (daily.length) { const { error } = await sb.from("playtime_daily").upsert(daily); if (error) throw error; }
+  return { playtime: { dir, files: files.length, read: players.length, failed } };
+}
+
 async function welcomeTick() {
   const cfg = await welcomeConfig();
   const gid = await guildId();
@@ -764,6 +839,21 @@ const COMMANDS = [
   { name: "ticket", description: "Open a private support ticket with staff" },
   { name: "roles", description: "Pick your playstyle, edition and ping roles" },
   { name: "help", description: "List of Evanthe bot commands" },
+  {
+    name: "playtime",
+    description: "Who has played the longest on the Evanthe server",
+    options: [
+      {
+        type: 3, name: "period", description: "Time range (default: all time)", required: false,
+        choices: [
+          { name: "All time", value: "all" },
+          { name: "This week", value: "week" },
+          { name: "This month", value: "month" },
+        ],
+      },
+      { type: 3, name: "player", description: "Check one player's playtime (in-game name)", required: false, max_length: 32 },
+    ],
+  },
   {
     name: "say",
     description: "Staff: send a message as the Evanthe bot",
@@ -1155,6 +1245,13 @@ async function handleJson(req: Request, j: any, admin: string) {
       const g = await dc("GET", `/guilds/${gid}?with_counts=true`);
       await postWelcome(cfg, { user: me, nick: null }, target, g.approximate_member_count ?? 1, g.name, true);
       return reply(req, { ok: true });
+    }
+    case "playtime_tick": {
+      try {
+        return reply(req, { ok: true, ...(await playtimeTick()) });
+      } catch (e) {
+        return reply(req, { ok: false, error: friendly(e) }, 500);
+      }
     }
     case "welcome_tick": {
       const w = await welcomeTick().catch((e) => ({ welcome_error: friendly(e) }));

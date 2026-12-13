@@ -340,10 +340,88 @@ function cmdHelp() {
       description:
         "`/ip` server address\n`/status` who's online\n`/links` website, top up, tutorial\n" +
         "`/rules` short rules\n`/topup` how to top up\n`/codes` active redeem codes\n" +
-        "`/order` check a top up order\n`/ticket` talk to staff privately\n`/roles` pick your roles\n\n" +
+        "`/order` check a top up order\n`/playtime` who played the longest\n`/ticket` talk to staff privately\n`/roles` pick your roles\n\n" +
         "**Staff**: `/say`, `/purge`, `/slowmode`, `/welcome-test`",
     }],
   });
+}
+
+// ---------- Waktu main ----------
+
+const hidden = (n: string | null) => !n || n.toLowerCase().includes("ziell");
+
+function fmtTicks(t: number): string {
+  const m = Math.floor(Math.max(0, t) / 20 / 60);
+  const h = Math.floor(m / 60);
+  return h ? `${h}h ${m % 60}m` : `${m}m`;
+}
+
+// Tanggal mulai minggu (Senin) / bulan, dalam WIB
+function periodStart(period: string): string | null {
+  if (period !== "week" && period !== "month") return null;
+  const w = new Date(Date.now() + 7 * 3600e3);
+  if (period === "month") return w.toISOString().slice(0, 8) + "01";
+  const back = (w.getUTCDay() + 6) % 7;
+  return new Date(w.getTime() - back * 864e5).toISOString().slice(0, 10);
+}
+
+async function topPlaytime(since: string | null) {
+  const { data, error } = await sb.rpc("playtime_top", { p_since: since, p_limit: 100 });
+  if (error) throw error;
+  return ((data ?? []) as { name: string | null; ticks: number }[]).filter((r) => !hidden(r.name));
+}
+
+async function cmdPlaytime(i: any) {
+  const opt = (n: string) => i.data.options?.find((o: any) => o.name === n)?.value;
+  const period = String(opt("period") ?? "all");
+  const player = String(opt("player") ?? "").trim();
+  return deferred(i, async () => {
+    const { data: first } = await sb.from("playtime_players").select("first_seen, updated_at").order("first_seen").limit(1);
+    if (!first?.length) return { content: "🌙 Playtime isn't tracked yet. Check back in a few minutes!" };
+    const trackedSince = first[0].first_seen as string;
+    const { data: last } = await sb.from("playtime_players").select("updated_at").order("updated_at", { ascending: false }).limit(1);
+    const updated = last?.[0]?.updated_at ? `<t:${Math.floor(new Date(last[0].updated_at).getTime() / 1000)}:R>` : "";
+
+    if (player) {
+      if (hidden(player)) return { content: `I couldn't find **${player.slice(0, 32)}** on Evanthe.` };
+      const [all, week, month] = await Promise.all([topPlaytime(null), topPlaytime(periodStart("week")), topPlaytime(periodStart("month"))]);
+      const idx = all.findIndex((r) => r.name!.toLowerCase() === player.toLowerCase());
+      if (idx < 0) return { content: `I couldn't find **${player.slice(0, 32)}** on Evanthe. Check the in-game name.` };
+      const name = all[idx].name!;
+      const of = (list: typeof all) => list.find((r) => r.name === name)?.ticks ?? 0;
+      return {
+        embeds: [{
+          title: `⏱️ ${name}'s playtime`,
+          color: LAVENDER,
+          fields: [
+            { name: "All time", value: `${fmtTicks(all[idx].ticks)} (#${idx + 1})`, inline: true },
+            { name: "This month", value: fmtTicks(of(month)), inline: true },
+            { name: "This week", value: fmtTicks(of(week)), inline: true },
+          ],
+          footer: { text: "Evanthe • updates every 10 minutes" },
+        }],
+      };
+    }
+
+    const since = periodStart(period);
+    const rows = (await topPlaytime(since)).filter((r) => r.ticks > 0).slice(0, 10);
+    const label = period === "week" ? "this week" : period === "month" ? "this month" : "all time";
+    const medal = ["🥇", "🥈", "🥉"];
+    const lines = rows.map((r, n) => `${medal[n] ?? `\`${n + 1}.\``} **${r.name!.replace(/[*_`~|>\\]/g, "\\$&")}** • ${fmtTicks(r.ticks)}`);
+    let note = "";
+    if (since && since < trackedSince) {
+      note = `\n\n-# Weekly and monthly time is counted from <t:${Math.floor(new Date(trackedSince + "T00:00:00+07:00").getTime() / 1000)}:D>.`;
+    }
+    return {
+      embeds: [{
+        title: `⏱️ Longest playtime • ${label}`,
+        color: PINK,
+        description: (lines.length ? lines.join("\n") : "Nobody has played yet in this period. Be the first! 🌸") +
+          (updated ? `\n\nLast update ${updated}` : "") + note,
+        footer: { text: "Evanthe • /playtime player:<name> to check yourself" },
+      }],
+    };
+  }, false);
 }
 
 async function cmdSay(i: any) {
@@ -437,6 +515,7 @@ Deno.serve(async (req) => {
         case "order": return await cmdOrder(i);
         case "roles": return cmdRoles(i);
         case "help": return cmdHelp();
+        case "playtime": return await cmdPlaytime(i);
         case "ticket":
           if (!i.guild_id || !i.member) return eph({ content: "Use this inside the Evanthe server." });
           return deferred(i, () => openTicket(i));
