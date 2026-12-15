@@ -680,8 +680,8 @@ async function forumTick() {
 function mcPanel(path: string) {
   const key = Deno.env.get("PANEL_KEY");
   if (!key) throw new Error("PANEL_KEY belum diisi di Supabase");
-  const base = (Deno.env.get("PANEL_URL") || "https://panel.zknesia.my.id").replace(/\/$/, "");
-  const sid = Deno.env.get("PANEL_SERVER") || "e3df5790";
+  const base = (Deno.env.get("PANEL_URL") || "https://panel.arqonara.com").replace(/\/$/, "");
+  const sid = Deno.env.get("PANEL_SERVER") || "6a929837";
   return fetch(`${base}/api/client/servers/${sid}${path}`, {
     headers: { Authorization: `Bearer ${key}`, Accept: "application/json" },
     signal: AbortSignal.timeout(15000),
