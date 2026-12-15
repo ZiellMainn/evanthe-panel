@@ -340,7 +340,7 @@ function cmdHelp() {
       description:
         "`/ip` server address\n`/status` who's online\n`/links` website, top up, tutorial\n" +
         "`/rules` short rules\n`/topup` how to top up\n`/codes` active redeem codes\n" +
-        "`/order` check a top up order\n`/playtime` who played the longest\n`/ticket` talk to staff privately\n`/roles` pick your roles\n\n" +
+        "`/order` check a top up order\n`/playtime` who played the longest\n`/starfall` days left on a Starfall membership\n`/ticket` talk to staff privately\n`/roles` pick your roles\n\n" +
         "**Staff**: `/say`, `/purge`, `/slowmode`, `/welcome-test`",
     }],
   });
@@ -424,6 +424,69 @@ async function cmdPlaytime(i: any) {
       }],
     };
   }, !!player);
+}
+
+// ---------- Starfall ----------
+// Dibaca dari file server yang sama dengan mod: starfall.json (website + /starfall give) dan
+// starfall-manual.json (salinan /starfall give + daftar id yang dicabut lewat /starfall revoke).
+
+type SfPass = { id: string; nick: string; start: string; end: string };
+
+async function sfFile(name: string): Promise<any> {
+  const key = Deno.env.get("PANEL_KEY");
+  if (!key) throw new Error("PANEL_KEY belum diisi di Supabase");
+  const base = (Deno.env.get("PANEL_URL") || "https://panel.arqonara.com").replace(/\/$/, "");
+  const sid = Deno.env.get("PANEL_SERVER") || "6a929837";
+  const r = await fetch(`${base}/api/client/servers/${sid}/files/contents?file=${encodeURIComponent("/world/ziellskills/" + name)}`, {
+    headers: { Authorization: `Bearer ${key}`, Accept: "application/json" },
+    signal: AbortSignal.timeout(15000),
+  });
+  if (r.status === 404) return {};
+  if (!r.ok) throw new Error(`${name}: HTTP ${r.status}`);
+  return JSON.parse(await r.text());
+}
+
+// Hak yang masih aktif atau belum mulai. Nama Bedrock (.Nama) juga ketemu tanpa titik.
+function sfPasses(main: any, manual: any, player: string, today: string): SfPass[] {
+  const revoked = new Set<string>(manual.revoked ?? []);
+  const byId = new Map<string, SfPass>();
+  for (const p of [...(manual.passes ?? []), ...(main.passes ?? [])]) byId.set(p.id, p);
+  const live = [...byId.values()].filter((p) => !revoked.has(p.id) && p.end >= today);
+  const of = (n: string) => live.filter((p) => p.nick.toLowerCase() === n).sort((a, b) => a.start.localeCompare(b.start));
+  const exact = of(player.toLowerCase());
+  return exact.length ? exact : of("." + player.toLowerCase());
+}
+
+// Jumlah hari dari a sampai b, dua-duanya dihitung
+const sfDays = (a: string, b: string) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5) + 1;
+
+async function cmdStarfall(i: any) {
+  const player = String(i.data.options?.find((o: any) => o.name === "player")?.value ?? "").trim();
+  if (!/^[A-Za-z0-9_.]{3,17}$/.test(player)) return eph({ content: "That doesn't look like a Minecraft name." });
+  return deferred(i, async () => {
+    const [main, manual] = await Promise.all([sfFile("starfall.json"), sfFile("starfall-manual.json")]);
+    const today = new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
+    const passes = sfPasses(main, manual, player, today);
+    if (!passes.length) {
+      const a = await addr();
+      return { content: `🌙 **${player.replace(/_/g, "\\_")}** has no active Starfall membership. Get one at ${a.site}/topup.html` };
+    }
+    const left = passes.reduce((n, p) => n + sfDays(p.start > today ? p.start : today, p.end), 0);
+    const end = passes[passes.length - 1].end;
+    const active = passes[0].start <= today;
+    return {
+      embeds: [{
+        title: `🌠 ${passes[0].nick}'s Starfall`,
+        color: PINK,
+        fields: [
+          { name: "Days left", value: `**${left}** day${left === 1 ? "" : "s"}`, inline: true },
+          { name: active ? "Status" : "Starts", value: active ? "✅ Active" : passes[0].start, inline: true },
+          { name: "Last day", value: `${end} (WIB)`, inline: true },
+        ],
+        footer: { text: "Evanthe • only you can see this • today counts as a day" },
+      }],
+    };
+  });
 }
 
 async function cmdSay(i: any) {
@@ -518,6 +581,7 @@ Deno.serve(async (req) => {
         case "roles": return cmdRoles(i);
         case "help": return cmdHelp();
         case "playtime": return await cmdPlaytime(i);
+        case "starfall": return await cmdStarfall(i);
         case "ticket":
           if (!i.guild_id || !i.member) return eph({ content: "Use this inside the Evanthe server." });
           return deferred(i, () => openTicket(i));

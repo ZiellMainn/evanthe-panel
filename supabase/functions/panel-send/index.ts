@@ -855,6 +855,11 @@ const COMMANDS = [
     ],
   },
   {
+    name: "starfall",
+    description: "Check how many days are left on a Starfall membership",
+    options: [{ type: 3, name: "player", description: "In-game name", required: true, min_length: 3, max_length: 17 }],
+  },
+  {
     name: "say",
     description: "Staff: send a message as the Evanthe bot",
     default_member_permissions: MANAGE_GUILD,
