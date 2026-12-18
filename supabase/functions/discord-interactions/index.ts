@@ -60,8 +60,8 @@ async function setting(key: string): Promise<string | null> {
 }
 
 async function addr() {
-  const java = (await setting("server_java")) ?? "irminsul.arqonara.com:25229";
-  const bedrock = (await setting("server_bedrock")) ?? "irminsul.arqonara.com:25367";
+  const java = (await setting("server_java")) ?? "pierro.arqonara.com:25252";
+  const bedrock = (await setting("server_bedrock")) ?? "pierro.arqonara.com:25230";
   const site = (await setting("site_url")) ?? "https://evanthe.my.id";
   return { java, bedrock, site };
 }
