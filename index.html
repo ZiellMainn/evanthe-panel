@@ -81,6 +81,19 @@ main.view{padding:24px clamp(14px,3vw,36px) 90px;max-width:1240px;width:100%}
 .ph{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:18px;flex-wrap:wrap}
 .ph h1{font-size:30px;color:var(--cream)}
 .ph p{margin:4px 0 0;color:var(--muted)}
+.srv{border:2px solid var(--line);border-radius:14px;padding:14px;background:var(--bg2)}
+.srv+.srv{margin-top:12px}
+.srv.main{border-color:var(--ok)}.srv.backup{border-color:var(--warn)}.srv.off{opacity:.75}
+.srv .top{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:10px}
+.srv .top input{max-width:220px;font-weight:800}
+.seg{display:inline-flex;border:2px solid var(--line);border-radius:12px;overflow:hidden}
+.seg label{padding:7px 12px;cursor:pointer;font-weight:800;font-size:13px;display:flex;gap:6px;align-items:center}
+.seg label+label{border-left:2px solid var(--line)}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label:has(input:checked){background:var(--card2);color:var(--cream)}
+.seg label:has(input:focus-visible){outline:2px solid var(--pink);outline-offset:-2px}
+.srv .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:640px){.srv .grid2{grid-template-columns:1fr}}
 .two{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:18px;align-items:start}
 .sticky-col{position:sticky;top:18px}
 
@@ -474,6 +487,35 @@ dialog::backdrop{background:#0009}
       </div>
     </section>
 
+    <!-- ===== SERVER ===== -->
+    <section data-view="servers" hidden>
+      <div class="ph"><div><h1>🟢 Server</h1><p>Tandai server mana yang dipakai. Discord dan /ip ikut berubah otomatis.</p></div></div>
+      <div class="two">
+        <div class="card">
+          <h2>Daftar server</h2>
+          <p class="sub">Pilih tepat satu <b>🟢 Utama</b>. Status online dicek langsung tiap halaman dibuka.</p>
+          <div id="srvList"></div>
+          <div class="row" style="margin-top:14px">
+            <button type="button" class="btn small" id="srvAdd">＋ Tambah server</button>
+          </div>
+        </div>
+        <div class="sticky-col">
+          <div class="card">
+            <h2>Simpan perubahan</h2>
+            <p class="sub">Yang ikut berubah:</p>
+            <ul class="hint" style="margin:0 0 14px;padding-left:18px;line-height:1.7">
+              <li>Pesan status di #join (diedit, nggak kirim baru)</li>
+              <li>Command /ip dan /status</li>
+              <li>Website evanthe.my.id</li>
+            </ul>
+            <label class="row" style="gap:8px;font-weight:700;margin-bottom:14px"><input type="checkbox" id="srvSwap" checked> Ganti juga alamat lama di pesan panel lain (#join, #links, #faq…). Pengumuman dan changelog nggak diubah.</label>
+            <button type="button" class="btn primary" id="srvSave">💾 Simpan & update</button>
+            <div class="status" id="srvStatus" role="status"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- ===== BOT ===== -->
     <section data-view="bot" hidden>
       <div class="ph"><div><h1>🤖 Bot & Server</h1><p>Slash command, tiket, alamat server, dan tampilan Discord.</p></div></div>
@@ -541,7 +583,7 @@ const COLORS = ["#f29cc4","#b79be0","#fff1dc","#ffd88a","#8fd694","#7ec8ff","#ff
 /* ---------- Navigasi ---------- */
 const VIEWS = [
   ["home","🏠","Beranda"],["send","📣","Kirim Pesan"],["history","🕘","Riwayat"],
-  ["webhooks","🪝","Webhook"],["welcome","🌸","Sambutan"],["sticky","📌","Sticky"],["bot","🤖","Bot & Server"],
+  ["webhooks","🪝","Webhook"],["welcome","🌸","Sambutan"],["sticky","📌","Sticky"],["servers","🟢","Server"],["bot","🤖","Bot & Server"],
 ];
 $("navLinks").innerHTML = VIEWS.map(([k,i,t]) => `<a href="#${k}" data-v="${k}"><span class="ic">${i}</span>${t}</a>`).join("");
 $("tabbar").innerHTML = VIEWS.map(([k,i,t]) => `<a href="#${k}" data-v="${k}"><span>${i}</span>${t.split(" ")[0]}</a>`).join("");
@@ -553,7 +595,7 @@ function route() {
   document.querySelectorAll("[data-v]").forEach((a) => a.classList.toggle("on", a.dataset.v === key));
   window.scrollTo(0, 0);
   if (!session) return;
-  const lazy = { history: loadHistory, webhooks: loadWebhooks, welcome: loadWelcome, sticky: loadSticky, bot: loadBot };
+  const lazy = { history: loadHistory, webhooks: loadWebhooks, welcome: loadWelcome, sticky: loadSticky, servers: loadServers, bot: loadBot };
   if (lazy[key] && !loaded[key]) { loaded[key] = true; lazy[key](); }
 }
 window.addEventListener("hashchange", route);
@@ -1211,6 +1253,67 @@ $("baSave").onclick = () => busy($("baSave"), async () => {
   const j = await call({ action: "bot_profile", avatar: ba });
   setStatus($("giStatus"), j.ok ? "✅ Foto bot diganti." : "Gagal: " + j.error, j.ok); if (j.ok) loadStatus();
 });
+
+/* ---------- Server ---------- */
+let servers = [];
+const SRV_ST = [["main","🟢 Utama"],["backup","🟡 Cadangan"],["off","⚫ Nggak dipakai"]];
+function renderServers() {
+  $("srvList").innerHTML = servers.map((x, i) => `
+    <div class="srv ${x.status}" data-i="${i}">
+      <div class="top">
+        <input data-f="name" value="${esc(x.name)}" aria-label="Nama server" placeholder="Nama server">
+        <span class="pill" data-on="${i}">⏳ cek…</span>
+      </div>
+      <div class="seg" role="radiogroup" aria-label="Status ${esc(x.name)}">${SRV_ST.map(([v, t]) =>
+        `<label><input type="radio" name="st${i}" value="${v}"${x.status === v ? " checked" : ""}>${t}</label>`).join("")}</div>
+      <div class="grid2" style="margin-top:10px">
+        <div class="field" style="margin:0"><label>Java (host:port)</label><input data-f="java" value="${esc(x.java)}" placeholder="host:25565"></div>
+        <div class="field" style="margin:0"><label>Bedrock (host:port)</label><input data-f="bedrock" value="${esc(x.bedrock)}" placeholder="host:19132"></div>
+      </div>
+      ${servers.length > 1 ? `<button type="button" class="btn small ghost" data-del="${i}" style="margin-top:10px">Hapus dari daftar</button>` : ""}
+    </div>`).join("");
+  servers.forEach((x, i) => checkOnline(x.java, i));
+}
+function checkOnline(addr, i) {
+  if (!/^[^\s:]+:\d+$/.test(addr)) return;
+  fetch(`https://api.mcstatus.io/v2/status/java/${addr}`).then((r) => r.json()).then((m) => {
+    const el = document.querySelector(`[data-on="${i}"]`); if (!el) return;
+    el.className = "pill " + (m.online ? "ok" : "bad");
+    el.textContent = m.online ? `● Online · ${m.players?.online ?? 0} main` : "● Offline";
+  }).catch(() => {});
+}
+$("srvList").addEventListener("input", (e) => {
+  const box = e.target.closest(".srv"); if (!box) return;
+  const x = servers[box.dataset.i];
+  if (e.target.type === "radio") {
+    if (e.target.value === "main") servers.forEach((s) => { if (s.status === "main") s.status = "backup"; });
+    x.status = e.target.value; renderServers();
+  } else if (e.target.dataset.f) x[e.target.dataset.f] = e.target.value;
+});
+$("srvList").addEventListener("click", async (e) => {
+  const d = e.target.closest("[data-del]"); if (!d) return;
+  const x = servers[d.dataset.del];
+  if (!(await confirmBox("Hapus server?", `<b>${esc(x.name)}</b> dihapus dari daftar. Server aslinya nggak ikut dihapus.`, "Hapus"))) return;
+  servers.splice(d.dataset.del, 1); renderServers();
+});
+$("srvAdd").onclick = () => { servers.push({ key: "", name: "Server baru", java: "", bedrock: "", status: "off" }); renderServers(); };
+async function loadServers() {
+  const j = await call({ action: "servers_get" });
+  if (!j.ok) return setStatus($("srvStatus"), "Gagal memuat: " + j.error, false);
+  servers = j.servers; renderServers();
+}
+$("srvSave").onclick = async () => {
+  const main = servers.find((x) => x.status === "main");
+  if (!main) return setStatus($("srvStatus"), "Pilih satu server Utama dulu.", false);
+  if (!(await confirmBox("Simpan status server?", `Server utama: <b>${esc(main.name)}</b> (${esc(main.java)}). Discord, /ip, dan website ikut berubah.`, "Simpan"))) return;
+  await busy($("srvSave"), async () => {
+    const j = await call({ action: "servers_set", servers, swap: $("srvSwap").checked });
+    if (!j.ok) return setStatus($("srvStatus"), "Gagal: " + j.error, false);
+    setStatus($("srvStatus"), "✅ Tersimpan." + (j.swapped ? ` ${j.swapped} pesan lama ikut diganti alamatnya.` : ""), true, j.warnings);
+    if (j.link) $("srvStatus").innerHTML += ` <a href="${esc(j.link)}" target="_blank" rel="noopener">Lihat di Discord ↗</a>`;
+    loaded.bot = false;
+  });
+};
 
 route();
 boot();

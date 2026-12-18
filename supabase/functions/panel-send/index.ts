@@ -1021,6 +1021,102 @@ async function allowBotIn(channelId: string): Promise<string | null> {
   }
 }
 
+// ---------- Status server (Utama / Cadangan / Nggak dipakai) ----------
+// Disimpan di discord_settings "servers" (JSON). Server Utama jadi alamat /ip & /status,
+// muncul di pesan status #join (diedit, bukan kirim baru), dan alamat lama di pesan panel
+// lain (kecuali pengumuman/changelog) diganti otomatis.
+type Srv = { key: string; name: string; java: string; bedrock: string; status: "main" | "backup" | "off" };
+const SRV_DEFAULT: Srv[] = [
+  { key: "pierro", name: "Pierro", java: "pierro.arqonara.com:25252", bedrock: "pierro.arqonara.com:25230", status: "main" },
+  { key: "irminsul", name: "Irminsul", java: "irminsul.arqonara.com:25229", bedrock: "irminsul.arqonara.com:25367", status: "backup" },
+  { key: "zknesia", name: "Zknesia", java: "sgp-3.zknesia.app:19156", bedrock: "sgp-3.zknesia.app:19449", status: "off" },
+];
+const SRV_CH = "how-to-join";
+const SRV_SKIP = ["announcements", "changelog"];
+async function serversGet(): Promise<Srv[]> {
+  try {
+    const v = JSON.parse((await setting("servers")) ?? "null");
+    if (Array.isArray(v) && v.length) return v;
+  } catch (_) { /* pakai bawaan */ }
+  return SRV_DEFAULT;
+}
+const hostPort = (a: string) => { const i = a.lastIndexOf(":"); return i > 0 ? [a.slice(0, i), a.slice(i + 1)] : [a, ""]; };
+function serverEmbed(list: Srv[]) {
+  const lab = { main: "🟢 Main server", backup: "🟡 Backup", off: "⚫ Not in use" };
+  const ord = { main: 0, backup: 1, off: 2 };
+  const fields = [...list].sort((a, b) => ord[a.status] - ord[b.status]).map((x) => {
+    const [bh, bp] = hostPort(x.bedrock);
+    return {
+      name: `${lab[x.status]} · ${x.name}`,
+      value: x.status === "off" ? "Not used right now." : `☕ Java: \`${x.java}\`\n📱 Bedrock: \`${bh}\` port \`${bp}\``,
+      inline: false,
+    };
+  });
+  return {
+    title: "🌸 Evanthe server status",
+    color: 0xF29CC4,
+    description: "Join the 🟢 **main server**. Backup servers only open when staff announce it, and their world is separate.",
+    fields,
+    footer: { text: "Evanthe ✿ updated automatically" },
+    timestamp: new Date().toISOString(),
+  };
+}
+async function serverMsgSync(list: Srv[]): Promise<{ link?: string; warn?: string }> {
+  const ch = await getChannel(SRV_CH);
+  if (!ch?.webhook_url) return { warn: "Webhook #join belum terdaftar di panel" };
+  const body = { embeds: [serverEmbed(list)] };
+  const old = await setting("server_status_msg");
+  if (old) {
+    const r = await fetch(`${ch.webhook_url}/messages/${old}`, {
+      method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
+    });
+    if (r.ok) return { link: `https://discord.com/channels/${await guildId()}/${ch.channel_id}/${old}` };
+  }
+  const r = await fetch(`${ch.webhook_url}?wait=true`, {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ ...body, allowed_mentions: { parse: [] } }),
+  });
+  if (!r.ok) return { warn: `Pesan status gagal dikirim (${r.status})` };
+  const m = await r.json();
+  await putSetting("server_status_msg", m.id);
+  await repostSticky(ch).catch(() => null);
+  return { link: `https://discord.com/channels/${await guildId()}/${m.channel_id}/${m.id}` };
+}
+// ganti alamat server lama → baru di pesan yang dikirim panel (lewat webhook channel-nya)
+async function swapAddress(oldS: Srv, newS: Srv): Promise<number> {
+  const pairs: [string, string][] = [];
+  const [oj, ojp] = hostPort(oldS.java), [nj, njp] = hostPort(newS.java);
+  const [ob, obp] = hostPort(oldS.bedrock), [nb, nbp] = hostPort(newS.bedrock);
+  pairs.push([oldS.java, newS.java]);
+  if (ob && obp) pairs.push([`\`${obp}\``, `\`${nbp}\``]);
+  pairs.push([oj, nj]);
+  if (ob !== oj) pairs.push([ob, nb]);
+  const swap = (t: string) => pairs.reduce((a, [x, y]) => (x && x !== y ? a.split(x).join(y) : a), t);
+  const { data: all } = await sb.from("discord_messages").select("*").order("id", { ascending: false }).limit(300);
+  const rows = (all ?? []).filter((r: any) => JSON.stringify(r.payload ?? {}).includes(oj)).slice(0, 40);
+  let n = 0;
+  for (const row of rows) {
+    if (SRV_SKIP.includes(row.slug)) continue;
+    const ch = await getChannel(row.slug);
+    if (!ch?.webhook_url || row.mode === "bot") continue;
+    try {
+      const g = await fetch(`${ch.webhook_url}/messages/${row.message_id}`);
+      if (!g.ok) continue;
+      const m = await g.json();
+      const before = JSON.stringify({ content: m.content, embeds: m.embeds });
+      const after = swap(before);
+      if (after === before) continue;
+      const r = await fetch(`${ch.webhook_url}/messages/${row.message_id}`, {
+        method: "PATCH", headers: { "Content-Type": "application/json" }, body: after,
+      });
+      if (!r.ok) continue;
+      await sb.from("discord_messages").update({ payload: JSON.parse(swap(JSON.stringify(row.payload ?? {}))) }).eq("id", row.id);
+      n++;
+    } catch (e) { console.error("swapAddress", e); }
+  }
+  return n;
+}
+
 async function handleJson(req: Request, j: any, admin: string) {
   const a = String(j.action ?? "");
   const gid = await guildId();
@@ -1406,6 +1502,33 @@ async function handleJson(req: Request, j: any, admin: string) {
       const me = await botUser();
       const res = await dc("PUT", `/applications/${me.id}/guilds/${gid}/commands`, COMMANDS);
       return reply(req, { ok: true, count: Array.isArray(res) ? res.length : 0, names: COMMANDS.map((c) => c.name) });
+    }
+    case "servers_get":
+      return reply(req, { ok: true, servers: await serversGet(), msg: await setting("server_status_msg") });
+    case "servers_set": {
+      const inp: any[] = Array.isArray(j.servers) ? j.servers.slice(0, 8) : [];
+      const list: Srv[] = inp.map((x) => ({
+        key: str(x.key, 30).trim() || slugify(str(x.name, 40)),
+        name: str(x.name, 40).trim(),
+        java: str(x.java, 120).trim(),
+        bedrock: str(x.bedrock, 120).trim(),
+        status: ["main", "backup", "off"].includes(x.status) ? x.status : "off",
+      }));
+      if (!list.length || list.some((x) => !x.name || !/^[^\s:]+:\d{2,5}$/.test(x.java) || !/^[^\s:]+:\d{2,5}$/.test(x.bedrock))) {
+        return reply(req, { ok: false, error: "Tiap server butuh nama, alamat Java (host:port), dan Bedrock (host:port)" }, 400);
+      }
+      if (list.filter((x) => x.status === "main").length !== 1) {
+        return reply(req, { ok: false, error: "Harus ada tepat 1 server Utama" }, 400);
+      }
+      const prev = (await serversGet()).find((x) => x.status === "main");
+      const main = list.find((x) => x.status === "main")!;
+      await putSetting("servers", JSON.stringify(list));
+      await putSetting("server_java", main.java);
+      await putSetting("server_bedrock", main.bedrock);
+      const s = await serverMsgSync(list);
+      let swapped = 0;
+      if (prev && (prev.java !== main.java || prev.bedrock !== main.bedrock) && j.swap !== false) swapped = await swapAddress(prev, main);
+      return reply(req, { ok: true, link: s.link, warnings: s.warn ? [s.warn] : [], swapped });
     }
     case "bot_settings_get": {
       const s = await settings(["staff_role_id", "ticket_category_id", "server_java", "server_bedrock", "site_url", "booster_role_id"]);
