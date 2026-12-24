@@ -348,8 +348,6 @@ function cmdHelp() {
 
 // ---------- Waktu main ----------
 
-const hidden = (n: string | null) => !n || n.toLowerCase().includes("ziell");
-
 function fmtTicks(t: number): string {
   const m = Math.floor(Math.max(0, t) / 20 / 60);
   const h = Math.floor(m / 60);
@@ -365,11 +363,10 @@ function periodStart(period: string): string | null {
   return new Date(w.getTime() - back * 864e5).toISOString().slice(0, 10);
 }
 
-// withHidden: true hanya untuk cek pribadi (balasan ephemeral), leaderboard publik tetap menyembunyikan
-async function topPlaytime(since: string | null, withHidden = false) {
+async function topPlaytime(since: string | null) {
   const { data, error } = await sb.rpc("playtime_top", { p_since: since, p_limit: 100 });
   if (error) throw error;
-  return ((data ?? []) as { name: string | null; ticks: number }[]).filter((r) => r.name && (withHidden || !hidden(r.name)));
+  return ((data ?? []) as { name: string | null; ticks: number }[]).filter((r) => r.name);
 }
 
 async function cmdPlaytime(i: any) {
@@ -384,12 +381,11 @@ async function cmdPlaytime(i: any) {
     const updated = last?.[0]?.updated_at ? `<t:${Math.floor(new Date(last[0].updated_at).getTime() / 1000)}:R>` : "";
 
     if (player) {
-      const [all, week, month] = await Promise.all([topPlaytime(null, true), topPlaytime(periodStart("week"), true), topPlaytime(periodStart("month"), true)]);
+      const [all, week, month] = await Promise.all([topPlaytime(null), topPlaytime(periodStart("week")), topPlaytime(periodStart("month"))]);
       const found = all.find((r) => r.name!.toLowerCase() === player.toLowerCase());
       if (!found) return { content: `I couldn't find **${player.slice(0, 32)}** on Evanthe. Check the in-game name.` };
       const name = found.name!;
-      const ranked = hidden(name) ? all : all.filter((r) => !hidden(r.name));
-      const idx = ranked.findIndex((r) => r.name === name);
+      const idx = all.findIndex((r) => r.name === name);
       const of = (list: typeof all) => list.find((r) => r.name === name)?.ticks ?? 0;
       return {
         embeds: [{
@@ -406,7 +402,7 @@ async function cmdPlaytime(i: any) {
     }
 
     const since = periodStart(period);
-    const rows = (await topPlaytime(since)).filter((r) => r.ticks > 0).slice(0, 10);
+    const rows = (await topPlaytime(since)).filter((r) => r.ticks > 0).slice(0, 80);
     const label = period === "week" ? "this week" : period === "month" ? "this month" : "all time";
     const medal = ["🥇", "🥈", "🥉"];
     const lines = rows.map((r, n) => `${medal[n] ?? `\`${n + 1}.\``} **${r.name!.replace(/[*_`~|>\\]/g, "\\$&")}** • ${fmtTicks(r.ticks)}`);
