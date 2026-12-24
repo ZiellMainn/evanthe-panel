@@ -435,7 +435,7 @@ type SfPass = { id: string; nick: string; start: string; end: string };
 async function sfFile(name: string): Promise<any> {
   const key = Deno.env.get("PANEL_KEY");
   if (!key) throw new Error("PANEL_KEY belum diisi di Supabase");
-  const base = (Deno.env.get("PANEL_URL") || "https://panel.arqonara.com").replace(/\/$/, "");
+  const base = (Deno.env.get("PANEL_URL") || "panel.arqonara.com").replace(/^(https?:\/\/)?/, "https://").replace(/\/$/, "");
   const sid = Deno.env.get("PANEL_SERVER") || "6a929837";
   const r = await fetch(`${base}/api/client/servers/${sid}/files/contents?file=${encodeURIComponent("/world/ziellskills/" + name)}`, {
     headers: { Authorization: `Bearer ${key}`, Accept: "application/json" },
