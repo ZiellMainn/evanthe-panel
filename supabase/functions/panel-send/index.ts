@@ -1082,6 +1082,79 @@ async function serverMsgSync(list: Srv[]): Promise<{ link?: string; warn?: strin
   await repostSticky(ch).catch(() => null);
   return { link: `https://discord.com/channels/${await guildId()}/${m.channel_id}/${m.id}` };
 }
+// ---------- Status langsung (satu pesan, diedit tiap menit lewat welcome_tick) ----------
+// Menyala kalau discord_settings "live_status_channel" berisi id channel. Isi: pemain online + kode redeem
+// yang berlaku untuk semua pemain. Kode terbatas, kode pembeli, dan hadiah besar tidak pernah ditampilkan.
+const LIVE_MAX_ASTRAL = 500, LIVE_MAX_REX = 50000;
+async function liveCodes(): Promise<string[]> {
+  const out: string[] = [];
+  const r = await mcPanel("/files/contents?file=" + encodeURIComponent("/world/ziellskills/gacha/codes.json"));
+  if (!r.ok) throw new Error(`codes.json tidak terbaca (${r.status})`);
+  for (const [code, c] of Object.entries<any>(JSON.parse(await r.text()))) {
+    if (c.maxUses !== 0 || c.product || c.order || c.pass || c.status === "revoked") continue;
+    const astral = c.tickets ?? 0, rex = c.rex ?? 0;
+    if (astral >= LIVE_MAX_ASTRAL || rex >= LIVE_MAX_REX) continue;
+    out.push(`\`${code}\` → ${[astral && `${astral} Astral`, rex && `${rex} Rex`].filter(Boolean).join(" + ")}`);
+  }
+  // file ini baru ada setelah /redeemcode global dipakai pertama kali
+  const g = await mcPanel("/files/contents?file=" + encodeURIComponent("/world/ziellskills/gacha/global_codes.json"));
+  if (g.ok) {
+    const now = Date.now() / 1000;
+    for (const [code, c] of Object.entries<any>(JSON.parse(await g.text()))) {
+      if (c.revoked || (c.expires && c.expires <= now)) continue;
+      out.push(`\`${code}\` → ${c.product}${c.expires ? ` (ends <t:${c.expires}:R>)` : ""}`);
+    }
+  }
+  return out;
+}
+async function liveEmbed() {
+  const main = (await serversGet()).find((x) => x.status === "main")!;
+  const r = await fetch(`https://api.mcstatus.io/v2/status/java/${encodeURIComponent(main.java)}`, { signal: AbortSignal.timeout(8000) });
+  if (!r.ok) throw new Error(`mcstatus ${r.status}`); // pesan lama dibiarkan, jangan bilang offline
+  const s = await r.json();
+  let codes: string[];
+  try {
+    codes = await liveCodes();
+    await putSetting("live_status_codes", JSON.stringify(codes));
+  } catch (_) {
+    codes = JSON.parse((await setting("live_status_codes")) ?? "[]");
+  }
+  const names: string[] = (s.players?.list ?? []).map((p: any) => String(p.name_clean).replace(/([_*~`|\\])/g, "\\$1"));
+  const online = s.players?.online ?? 0, more = online - names.length;
+  if (names.length && more > 0) names.push(`+${more} more`);
+  const [bh, bp] = hostPort(main.bedrock);
+  return {
+    title: s.online ? "🟢 Evanthe is online" : "🔴 Evanthe is offline",
+    color: s.online ? 0x7cc576 : 0xe06c75,
+    description: `Last checked <t:${Math.floor(Date.now() / 1000)}:R>`,
+    fields: [
+      ...(s.online
+        ? [{ name: `👥 Players (${online}/${s.players?.max ?? "?"})`, value: names.join("\n").slice(0, 1000) || "Nobody is playing right now.", inline: false }]
+        : [{ name: "👥 Players", value: "The server is restarting or under maintenance.", inline: false }]),
+      { name: "🎁 Active redeem codes", value: codes.length ? `${codes.join("\n").slice(0, 900)}\n\nType \`/redeem <code>\` in game. Each code works once per player.` : "No active codes right now.", inline: false },
+      { name: "🧭 Join", value: `☕ Java: \`${main.java}\`\n📱 Bedrock: \`${bh}\` port \`${bp}\``, inline: false },
+    ],
+    footer: { text: "Evanthe ✿ updates every minute" },
+  };
+}
+async function liveStatusTick() {
+  const ch = await setting("live_status_channel");
+  if (!isId(ch)) return {};
+  const body = { embeds: [await liveEmbed()], allowed_mentions: { parse: [] } };
+  const old = await setting("live_status_msg");
+  if (old) {
+    try {
+      await dc("PATCH", `/channels/${ch}/messages/${old}`, body);
+      return { live_status: "edited" };
+    } catch (e) {
+      if (!(e instanceof DcError && e.status === 404)) throw e; // cuma kirim baru kalau pesannya dihapus
+    }
+  }
+  const m = await dc("POST", `/channels/${ch}/messages`, body);
+  await putSetting("live_status_msg", m.id);
+  return { live_status: "sent" };
+}
+
 // ganti alamat server lama → baru di pesan yang dikirim panel (lewat webhook channel-nya)
 async function swapAddress(oldS: Srv, newS: Srv): Promise<number> {
   const pairs: [string, string][] = [];
@@ -1358,7 +1431,8 @@ async function handleJson(req: Request, j: any, admin: string) {
       const w = await welcomeTick().catch((e) => ({ welcome_error: friendly(e) }));
       const f = await forumTick().catch((e) => ({ forum_error: friendly(e) }));
       const st = await stickyTick().catch((e) => ({ sticky_error: friendly(e) }));
-      return reply(req, { ok: true, ...w, ...f, ...st });
+      const ls = await liveStatusTick().catch((e) => ({ live_status_error: friendly(e) }));
+      return reply(req, { ok: true, ...w, ...f, ...st, ...ls });
     }
 
     // ----- Profil server & bot -----
@@ -1503,6 +1577,8 @@ async function handleJson(req: Request, j: any, admin: string) {
       const res = await dc("PUT", `/applications/${me.id}/guilds/${gid}/commands`, COMMANDS);
       return reply(req, { ok: true, count: Array.isArray(res) ? res.length : 0, names: COMMANDS.map((c) => c.name) });
     }
+    case "live_status_preview":
+      return reply(req, { ok: true, embed: await liveEmbed() });
     case "servers_get":
       return reply(req, { ok: true, servers: await serversGet(), msg: await setting("server_status_msg") });
     case "servers_set": {
